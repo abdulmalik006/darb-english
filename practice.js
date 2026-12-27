@@ -271,6 +271,8 @@ function actTask(sh){sh.innerHTML=actShell('اكتب من راسك');const min={
 /* ---------- المحادثة ---------- */
 function bubble(who,t,ar,cls=''){const b=$('#chatL');const d=document.createElement('div');d.className='bub '+who+' '+cls;d.innerHTML=`${who==='bot'?sayBtn(t):''}<div><span class="en">${who==='bot'?X.wz(t,ar):esc(t)}</span>${ar?`<small>${esc(ar)}</small>`:''}</div>`;b.appendChild(d);const sh=$('#actSheet');sh.scrollTop=sh.scrollHeight;return d}
 const botSay=async(t,ar,v)=>{bubble('bot',t,ar);await TTS.say(t,{voice:v||0})};
+/* الترجمة تحت كلام درب مخفية، وتطلع بس إذا ضغط الزر فوق */
+function chatAr(sh){const b=document.createElement('button');b.className='tg';b.id='chAr';let on=false;const p=()=>{sh.classList.toggle('noar',!on);b.textContent=on?'أخفِ الترجمة':'اكشف الترجمة';b.setAttribute('aria-pressed',on)};b.onclick=()=>{on=!on;p()};sh.querySelector('.shead .wrap').appendChild(b);p()}
 /* رد المستخدم: target إذا فيه جواب معروف */
 function userTurn(sh,o){return new Promise(res=>{const box=$('#chatIn');let bad=0;box.innerHTML=`${o.hint?`<p class="lbl2">${o.hint}</p>`:''}<div id="why" class="why"></div><textarea class="inp ta" id="ci" rows="2" placeholder="Type your answer..." aria-label="ردك"></textarea><div class="row2" style="margin-top:8px"><button class="btn" id="chk">أرسل</button>${SR()?`<button class="btn ghost" id="mic" style="flex:0 0 58px" aria-label="تكلم">${ic('mic')}</button>`:''}</div>`;
   const inp=$('#ci');const send=async()=>{const v=inp.value.trim();if(!v)return;if(o.target&&same(v,o.target[0])){box.innerHTML='';KB.hide();bubble('me',v);res({v,ok:!bad});return}
@@ -280,15 +282,15 @@ function userTurn(sh,o){return new Promise(res=>{const box=$('#chatIn');let bad=
       bad++;A.wrong++;inp.classList.add('no');$('#why').innerHTML=`<ul>${r.errs.slice(0,3).map(e=>`<li><b class="en bad">${esc(e.frag)}</b>${e.fix?` ← <b class="en okc">${esc(e.fix)}</b>`:''}. ${esc(e.msg)}</li>`).join('')}</ul><p>صلّحها وأرسل. <button class="tg" id="ignA">متأكد إنها صح</button></p>`;$('#ignA').onclick=()=>{box.innerHTML='';KB.hide();bubble('me',v);res({v,ok:false})};inp.focus();const s=$('#actSheet');s.scrollTop=s.scrollHeight};
   KB.bind(inp,{enter:send,multi:1,enterChecks:1,go:'أرسل'});inp.addEventListener('input',()=>inp.classList.remove('no'));$('#chk').onclick=send;if($('#mic'))$('#mic').onclick=()=>dictate(inp,$('#mic'));inp.focus({preventScroll:true});const s=$('#actSheet');s.scrollTop=s.scrollHeight})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function actChat(sh){sh.innerHTML=actShell('سولف مع درب');$('#actBody').innerHTML='<div id="chatL" class="chat"></div><div id="chatIn"></div>';const live=alive(sh);const C=D2.chat;
+async function actChat(sh){sh.innerHTML=actShell('سولف مع درب');chatAr(sh);$('#actBody').innerHTML='<div id="chatL" class="chat"></div><div id="chatIn"></div>';const live=alive(sh);const C=D2.chat;
   await botSay(...C.hello[0]);if(!live())return;const st=A.d.story;
   if(st.some(l=>/^(B|Patient):/.test(l[0]))){for(const l of st){if(!live())return;const t=speakText(l[0]),ar=arLine(l[1]);
-      if(/^(B|Patient):/.test(l[0])){const r=await userTurn(sh,{target:[t,l[1]],hint:`رد عليه: «${esc(ar)}»`});if(!live())return;r.ok?A.right++:0;await wait(250)}else{await wait(250);await botSay(t,showAr(A.lv,'cards')?ar:'')}}}
+      if(/^(B|Patient):/.test(l[0])){const r=await userTurn(sh,{target:[t,l[1]],hint:`رد عليه: «${esc(ar)}»`});if(!live())return;r.ok?A.right++:0;await wait(250)}else{await wait(250);await botSay(t,ar)}}}
   const qs=D2.ask[A.d.key]||[];const rp=pick(C.reply,qs.length);
   for(let k=0;k<qs.length;k++){if(!live())return;await botSay(qs[k][0],qs[k][1]);if(!live())return;const r=await userTurn(sh,{hint:'جاوب من عندك'});if(!live())return;if(r.ok)A.right++;await wait(250);await botSay(...rp[k])}
   if(!live())return;await botSay(...C.hello[2]);if(!live())return;$('#chatIn').innerHTML='<button class="btn" id="done">خلصت</button>';$('#done').onclick=()=>finish();sh.scrollTop=sh.scrollHeight}
 /* نكمل قصة سوا */
-async function actCowrite(sh){sh.innerHTML=actShell('نكمل قصة سوا');$('#actBody').innerHTML='<div id="chatL" class="chat"></div><div id="chatIn"></div>';const live=alive(sh);const C=D2.chat;const story=[];
+async function actCowrite(sh){sh.innerHTML=actShell('نكمل قصة سوا');chatAr(sh);$('#actBody').innerHTML='<div id="chatL" class="chat"></div><div id="chatIn"></div>';const live=alive(sh);const C=D2.chat;const story=[];
   const si=Math.random()*C.start.length|0,s=C.start[si];const he=![2,8,9].includes(si);const tw=shuffle(C.twist.filter((t,i)=>he||[1,2,9,12].includes(i)));
   await botSay(...C.hello[1]);if(!live())return;await wait(200);await botSay(...s);story.push(s[0]);
   for(let k=0;k<4;k++){if(!live())return;if(k===0){await wait(200);await botSay(...C.ask[0])}if(!live())return;const r=await userTurn(sh,{hint:'كمّل القصة بجملة أو أكثر'});if(!live())return;A.right++;story.push(fixEnd(r.v));if(k<3&&tw[k]){await wait(200);await botSay(...tw[k]);story.push(tw[k][0])}}
