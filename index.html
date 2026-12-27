@@ -376,6 +376,7 @@ input,select,textarea{font-size:16px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.opts.two{grid-template-columns:1fr 1fr}}
 </style>
+<link rel="stylesheet" href="practice.css?v=5">
 </head>
 <body>
 
@@ -508,7 +509,7 @@ const TTS={voices:[],ready:false,
   male(){const v=this.english();const pref=['Evan','Nathan','Tom','Alex','Aaron','Google UK English Male','Andrew','Guy','Christopher','Eric','Ryan','Daniel','Arthur','Oliver','Lee'];
     const m=v.filter(x=>MALE.test(x.name));m.sort((a,b)=>{const r=x=>{const i=pref.findIndex(p=>x.name.includes(p));return (i<0?50:i)+(/(Premium|Enhanced|Neural|Natural|Online)/i.test(x.name)?-100:0)};return r(a)-r(b)});return m},
   byName(n){return n?this.voices.find(x=>x.name===n):null},
-  mainVoice(){return this.byName(S.set.vA)||(S.set.vAg==='m'?this.male()[0]:null)||this.female()[0]||this.english()[0]},
+  mainVoice(){return this.byName(S.set.vA)||(S.set.vAg==='f'?null:this.voices.find(x=>/^Evan\b/.test(x.name)))||this.female()[0]||this.english()[0]},
   secondVoice(){const a=this.mainVoice();const b=this.byName(S.set.vB)||this.male().find(x=>x!==a)||this.female().find(x=>x!==a)||this.english().find(x=>x!==a);return b||a},
   pickVoices(){return this.english()},
   fix(t){const s=t.trim();if(s==='I')return 'eye';if(s==='a')return 'uh';return t.replace(/\bI\b(?=[.!?,]?$)/,'eye')},
@@ -540,7 +541,7 @@ const TTS={voices:[],ready:false,
   say(text,opt={}){
     if(!window.DARB_AUDIO)return this.speechSay(text,opt);
     this.stopSpeech();
-    const urls=[this.aurl(text,opt.voice===1?1:0)];if(opt.voice===1)urls.push(this.aurl(text,0));
+    const urls=[this.aurl(text,opt.voice===1?1:0)];if(opt.voice===1)urls.push(this.aurl(text,0));if(opt.alt)opt.alt.forEach(x=>{const u=this.aurl(x,0);if(!urls.includes(u))urls.push(u)});
     return new Promise(async res=>{
       if(this._res)this._res();this._res=res;const done=()=>{if(this._res===res)this._res=null;res()};
       for(const u of urls){
@@ -580,37 +581,22 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
 
 /* ---------- missions ---------- */
-const M_LEARN=[
- {id:'rule',ic:'book',t:'قاعدة اليوم',d:'اقرأ القاعدة واسمع أمثلتها وقلها بصوت عالي',xp:10},
- {id:'cards',ic:'cards',t:'بطاقات الكلمات',d:'اسمع كل كلمة وكررها ٣ مرات بصوت عالي',xp:10},
- {id:'match',ic:'puzzle',t:'لعبة التوصيل',d:'وصّل كل كلمة بمعناها بأسرع وقت',xp:10},
- {id:'listen',ic:'ear',t:'اسمع واختر',d:'تسمع الكلمة وتختار الصحيح، وفيها كلمات من أيام سابقة',xp:10},
- {id:'spell',ic:'keys',t:'اكتب اللي تسمعه',d:'تسمع الكلمة وتكتبها بالإنجليزي',xp:10},
- {id:'order',ic:'blocks',t:'رتّب الجملة',d:'ركّب جمل اليوم كلمة كلمة',xp:10},
- {id:'story',ic:'chat',t:'قصة اليوم',d:'اسمع القصة ٣ مرات بالطريقة المشروحة',xp:10},
- {id:'speak',ic:'mic',t:'تحدي الكلام',d:'اسمع الجملة، قلها بصوتك، وقيّم نفسك',xp:10},
- {id:'quiz',ic:'target',t:'اختبار اليوم',d:'١٠ أسئلة. تحتاج ٨٠٪ عشان يفتح اليوم الجاي',xp:20},
- {id:'task',ic:'pencil',t:'مهمة الدفتر',d:'',xp:10}];
-const M_REVIEW=[
- {id:'cards',ic:'cards',t:'بطاقات الأسبوع',d:'مراجعة سريعة لكل كلمات الأسبوع',xp:10},
- {id:'match',ic:'puzzle',t:'توصيل سريع',d:'٣ جولات من كلمات الأسبوع',xp:10},
- {id:'listen',ic:'ear',t:'اسمع واختر',d:'١٠ كلمات من الأسبوع',xp:10},
- {id:'spell',ic:'keys',t:'اكتب اللي تسمعه',d:'٨ كلمات من الأسبوع',xp:10},
- {id:'quiz',ic:'target',t:'اختبار الأسبوع',d:'١٥ سؤال من كل الأسبوع',xp:30}];
-const M_EXAM=[
- {id:'listen',ic:'ear',t:'تسخين: اسمع واختر',d:'١٠ كلمات من كل المستوى',xp:10},
+/* قوائم المهمات تتعبى في practice.js */
+const M_LEARN=[],M_REVIEW=[],M_EXAM=[
+ {id:'listen',ic:'ear',t:'تسخين: اسمع واختر',d:'٣٠ كلمة من كل المستوى',xp:10},
  {id:'quiz',ic:'trophy',t:'اختبار المستوى',d:'٢٠ سؤال. ٨٠٪ تفتح لك المستوى التالي',xp:50}];
-const missionsFor=d=>d.type==='learn'?M_LEARN:d.type==='review'?M_REVIEW:M_EXAM;
+let missionsFor=()=>[];
 
 /* ---------- router ---------- */
 let view={name:'home'};
-function go(v){TTS.stop();view=v;render();const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=0;else if(v.name==='home'&&v.keep!==true)window.scrollTo(0,v.scroll||0)}
+function go(v){TTS.stop();KB.hide();X.close();hideFb();view=v;render();const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=0;else if(v.name==='home'&&v.keep!==true)window.scrollTo(0,v.scroll||0)}
 function render(){const app=$('#app');document.documentElement.className='lv-'+(view.lv||S.cur);
   app.className='lv-'+(view.lv||S.cur);
   if(view.name==='home')app.innerHTML=homeHTML();
   else if(view.name==='day')app.innerHTML=homeHTML()+`<div class="sheet lv-${view.lv}">${dayHTML(view.lv,view.n)}</div>`;
   else if(view.name==='act'){app.innerHTML=homeHTML()+`<div class="sheet lv-${view.lv}" id="actSheet"></div>`;runAct()}
   else if(view.name==='plan')app.innerHTML=homeHTML()+`<div class="sheet">${planHTML()}</div>`;
+  else if(view.name==='writes')app.innerHTML=homeHTML()+`<div class="sheet">${writesHTML()}</div>`;
   else if(view.name==='set')app.innerHTML=homeHTML()+`<div class="sheet">${setHTML()}</div>`;
   else if(view.name==='login')app.innerHTML=homeHTML()+`<div class="sheet">${loginHTML()}</div>`;
   document.body.style.overflow=view.name==='home'?'':'hidden';
@@ -620,7 +606,7 @@ function render(){const app=$('#app');document.documentElement.className='lv-'+(
 /* ---------- home ---------- */
 function homeHTML(){
   const lv=S.cur,L=LV[lv],cd=curDay(lv),d=L.days[cd-1],t=today(),dx=S.daily[t]||0;
-  const rec=dayRec(lv,cd),ms=missionsFor(d),doneN=ms.filter(m=>rec.m[m.id]).length;
+  const rec=dayRec(lv,cd),ms=coreM(d),doneN=ms.filter(m=>rec.m[m.id]).length;
   const pct=Math.min(100,Math.round(dx/GOAL*100));const C=2*Math.PI*19;
   const hardN=Object.keys(S.hard).length;const streak=(S.last===t||S.last===yesterday())?S.streak:0;
   let trail='';
@@ -657,6 +643,7 @@ function homeHTML(){
     <div class="quick">
       <button class="qbtn" data-go="plan"><span class="ic" style="background:var(--lv-soft);color:var(--lv)">${ic('map')}</span><span><b>الخطة والملفات</b><small>كيف تذاكر + ملفات PDF</small></span></button>
       <button class="qbtn" data-hard="1" ${hardN?'':'disabled style="opacity:.6"'}><span class="ic" style="background:var(--bad-soft);color:var(--bad)">${ic('loop')}</span><span><b>كلماتي الصعبة</b><small>${hardN?`${hardN} كلمة تحتاج مراجعة`:'الكلمات اللي تغلط فيها تجي هنا'}</small></span></button>
+      <button class="qbtn wide" data-go="writes"><span class="ic" style="background:var(--gold-soft);color:var(--gold-deep)">${ic('pencil')}</span><span><b>قصصي وكتاباتي</b><small>نكمل قصة سوا، أو اكتب قصتك، أو ارجع لقصة سمعتها</small></span></button>
     </div>
     <div class="trail">${trail}</div>
   </main>`}
@@ -668,18 +655,18 @@ function dayHTML(lv,n){const L=LV[lv],d=L.days[n-1],rec=dayRec(lv,n),ms=missions
   let h=`<div class="shead"><div class="wrap"><button class="iconbtn" data-go="home" aria-label="رجوع">${ic('back')}</button><h3>اليوم ${arNum(n)} · ${L.name}</h3></div></div>
   <div class="wrap sbody"><div class="dayhead"><span class="kick en">DAY ${n}${d.type==='learn'?' · '+esc(d.en):''}</span><h2>${title}</h2></div>
   <div class="missions">`;
-  ms.forEach((m,i)=>{const done=!!rec.m[m.id];const desc=m.id==='task'?esc(d.task):m.d;
+  ms.forEach((m,i)=>{const done=!!rec.m[m.id];const desc=m.d;if(m.opt&&!(ms[i-1]||{}).opt)h+=`<p class="xtra">إضافي، إذا عندك وقت</p>`;
     h+=`<button class="mis ${done?'done':''}" data-act="${m.id}"><span class="step">${i+1}</span><span class="ic">${done?ic('check'):ic(m.ic)}</span><span class="tx"><b>${m.t}</b><small>${desc}</small></span><span class="xpb">+${m.xp}</span></button>`});
   h+=`</div>`;
   if(rec.best)h+=`<p style="margin-top:12px;color:var(--muted);font-size:14px">أفضل نتيجة في الاختبار: <b class="en">${rec.best}%</b></p>`;
   if(d.type==='learn'){
-    h+=`<section class="sec"><h3>${ic('cards')} كلمات اليوم <small>اضغط للاستماع</small></h3><div class="wtable">${words.map(w=>`<div class="wrow">${sayBtn(w.en)}<div style="min-width:0"><div class="w">${esc(w.en)}</div><div class="p">${esc(w.pr)}</div></div><div class="a">${esc(w.ar)}</div></div>`).join('')}</div></section>
+    h+=`<section class="sec"><h3>${ic('cards')} كلمات اليوم <small>اضغط الكلمة يطلع شرحها</small></h3><div class="wtable">${words.map(w=>`<div class="wrow">${sayBtn(w.en)}<div style="min-width:0"><div class="w">${X.one(w.en,w.ar)}</div><div class="p">${esc(w.pr)}</div></div><div class="a">${esc(w.ar)}</div></div>`).join('')}</div></section>
     <section class="sec"><h3>${ic('target')} وش تسوي بهالكلمات؟</h3><div class="note"><ol class="steps">
-      <li>اسمع كل كلمة وقلها بصوت عالي ٣ مرات (بطاقات الكلمات).</li>
-      <li>العب التوصيل والاستماع والكتابة عشان تثبت المعنى والشكل والصوت.</li>
-      <li>ركّب الجمل واسمع القصة، هنا تشوف الكلمات وهي تشتغل في كلام حقيقي.</li>
-      <li>اكتب في دفترك ٣ جمل من حياتك فيها كلمات اليوم.</li>
-      <li>قبل النوم: غطِّ العمود العربي وحاول تتذكر معنى كل كلمة.</li></ol></div></section>`;
+      <li>اسمعها وقلها بصوت عالي، وبعدها اكتبها كلها.</li>
+      <li>ركّب الجمل، وبعدها اكتبها كاملة من المعنى.</li>
+      <li>اكتب من راسك بكلمات اليوم. إذا غلطت أقول لك وين وليش.</li>
+      <li>اختم بقصة الاستماع إذا فيه قصة لهالدرس.</li>
+      <li>الكلمات ترجع لك لحالها بعد ٣ أيام، ثم ٤، ثم ٥، لين تثبت.</li></ol></div></section>`;
   } else {
     h+=`<section class="sec"><h3>${ic('cards')} الكلمات المشمولة <small>${words.length} كلمة</small></h3><div class="note"><p>${d.type==='review'?'اليوم ما فيه كلمات جديدة. نثبّت كلمات الأسبوع كلها قبل ما نكمل، لأن المراجعة هي اللي تنقل الكلمة للذاكرة الطويلة.':'هذا الاختبار يجمع كل كلمات المستوى. إذا جبت ٨٠٪ أو أكثر ينفتح لك المستوى التالي. خذ وقتك.'}</p></div></section>`;
   }
@@ -692,7 +679,7 @@ function actShell(title,prog){return `<div class="shead"><div class="wrap"><butt
 function runAct(){const {lv,n,id}=view;const sh=$('#actSheet');const d=LV[lv].days[n-1];
   const words=view.extra==='hard'?Object.keys(S.hard).map(k=>W[k]).filter(Boolean):wordsFor(lv,n);
   A={lv,n,id,d,words,xp:0,right:0,wrong:0,hardMode:view.extra==='hard'};
-  ({rule:actRule,cards:actCards,match:actMatch,listen:actListen,spell:actSpell,order:actOrder,story:actStory,speak:actSpeak,quiz:actQuiz,task:actTask})[id](sh)}
+  ({rule:actRule,cards:actCards,match:actMatch,listen:actListen,spell:actSpell,order:actOrder,story:actStory,speak:actSpeak,quiz:actQuiz,task:actTask,write:actWrite,chat:actChat,tale:actTale,talelib:actTaleLib,cowrite:actCowrite,compose:actCompose})[id](sh)}
 function finish(opts={}){const {lv,n,id,d}=A;TTS.stop();
   const ms=A.hardMode?[]:missionsFor(d);const m=ms.find(x=>x.id===id);const rec=dayRec(lv,n);let gained=0;
   if(A.hardMode){gained=10;addXP(gained)}
@@ -701,7 +688,7 @@ function finish(opts={}){const {lv,n,id,d}=A;TTS.stop();
   Store.save();
   const passed=opts.score==null||opts.score>=80;
   if(passed)confetti();
-  const sh=$('#actSheet');const next=!A.hardMode&&ms.find(x=>!rec.m[x.id]);
+  const sh=$('#actSheet');const next=!A.hardMode&&ms.find(x=>!x.opt&&!rec.m[x.id]);
   let head=passed?'أحسنت!':'قربت! حاول مرة ثانية';
   if(id==='quiz'&&passed&&d.type==='exam')head=(lv==='l3'?'ختمت الخطة كاملة!':'انفتح لك المستوى التالي!');
   else if(id==='quiz'&&passed)head='اليوم الجاي انفتح!';
@@ -717,25 +704,6 @@ function finish(opts={}){const {lv,n,id,d}=A;TTS.stop();
       ${!passed?`<button class="btn" data-again="1">أعد المحاولة</button>`:next?`<button class="btn" data-act="${next.id}">المهمة التالية: ${next.t}</button>`:''}
       <button class="btn ghost" data-backday="1">${A.hardMode?'رجوع للرئيسية':'رجوع لصفحة اليوم'}</button></div></div>`}
 
-function feedback(ok,correctHTML,onNext){
-  let fb=$('.fb');if(!fb){fb=document.createElement('div');fb.className='fb';document.body.appendChild(fb)}
-  fb.className='fb '+(ok?'ok':'bad');
-  fb.innerHTML=`<div class="wrap"><h4>${ok?pick(['ممتاز!','صح عليك!','رهيب!','بالضبط!'],1)[0]:'الإجابة الصحيحة:'}</h4>${!ok&&correctHTML?`<div class="corr">${correctHTML}</div>`:''}<button class="btn ${ok?'ok':'bad'}" id="fbNext">متابعة</button></div>`;
-  requestAnimationFrame(()=>fb.classList.add('show'));
-  $('#fbNext').onclick=()=>{fb.classList.remove('show');onNext()};
-  $('#fbNext').focus({preventScroll:true});
-}
-const hideFb=()=>{const fb=$('.fb');if(fb)fb.classList.remove('show')};
-
-/* rule */
-function actRule(sh){const r=A.d.rule;const lvl=A.lv==='l1'?'قاعدة نطق':'قاعدة اليوم';
-  sh.innerHTML=actShell(lvl);
-  $('#actBody').innerHTML=`<div class="rule"><p class="dayhead"><span class="kick">${lvl}</span></p><h2>${esc(r.t)}</h2><p class="x">${esc(r.x)}</p>
-  <div class="exs">${r.ex.map(e=>`<div class="ex">${sayBtn(e[0])}<div class="tx"><div class="e">${esc(e[0])}</div><small>${esc(e[1])}${e[2]?' · النطق: '+esc(e[2]):''}</small></div><button class="play" data-say="${esc(e[0])}" data-slow="1" aria-label="ببطء">${ic('slow')}</button></div>`).join('')}</div>
-  <div class="note gold" style="margin-top:16px"><p><b>تمرين:</b> اضغط كل مثال، اسمعه، ثم قله بصوت عالي مرتين. زر السلحفاة يشغّل النطق ببطء.</p></div>
-  <div class="foot"><button class="btn" id="done">فهمت القاعدة</button></div></div>`;
-  $('#done').onclick=()=>finish()}
-
 /* flashcards */
 function actCards(sh){const ws=A.words;let i=0,reps=0;const hideArFront=!showAr(A.lv,'cards');const need=(A.d.type==='learn'&&!A.hardMode)?3:1;
   sh.innerHTML=actShell('',0);
@@ -745,15 +713,17 @@ function actCards(sh){const ws=A.words;let i=0,reps=0;const hideArFront=!showAr(
       ${hideArFront?'':`<div style="font-size:20px;font-weight:800;color:var(--lv)">${esc(w.ar)}</div>`}
       <div class="row2" style="gap:12px;flex:none"><button class="speaker sm" data-say="${esc(w.en)}" aria-label="استمع">${ic('play')}</button><button class="speaker sm" style="background:var(--surface);color:var(--lv);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)" data-say="${esc(w.en)}" data-slow="1" aria-label="ببطء">${ic('slow')}</button></div>
       <span class="hint">اضغط البطاقة عشان تقلبها</span></div>
-      <div class="face back"><div class="arb">${esc(w.ar)}</div><div class="big" style="font-size:26px">${esc(w.en)}</div><span class="hint">اضغط عشان ترجع</span></div></div></div>
+      <div class="face back"><div class="arb">${esc(w.ar)}</div><div class="big" style="font-size:26px">${esc(w.en)}</div>${useOf(w)?`<p class="use">${esc(useOf(w))}</p>`:''}<span class="hint">اضغط عشان ترجع</span></div></div></div>
     <p style="text-align:center;margin-top:18px;font-weight:800">${need===3?'اسمع وقلها بصوت عالي ٣ مرات':'اسمع، تذكّر المعنى، وقلها بصوت عالي'}</p>
     <div class="dots">${'<i></i>'.repeat(need)}</div>
+    <p style="text-align:center"><button class="tg" id="how">متى أستخدمها؟</button></p>
     <div class="foot"><button class="btn" id="rep">${ic('mic')} قلتها بصوتي</button></div>`;
     TTS.say(w.en);
     $('#fc').onclick=e=>{if(e.target.closest('button'))return;$('#fc').classList.toggle('flip')};
+    $('#how').onclick=()=>X.open(X.clean(w.en),0,w.ar);
     $('#rep').onclick=()=>{reps++;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k<reps));
       if(A.hardMode&&reps===need)easeHard(w);
-      if(reps<need){TTS.say(w.en)}else{i++;if(i>=ws.length){sh.querySelector('.prog i').style.width='100%';finish()}else setTimeout(draw,250)}}};
+      if(reps<need){TTS.say(w.en)}else{i++;if(i>=ws.length){sh.querySelector('.prog i').style.width='100%';finish()}else{$('#rep').disabled=true;setTimeout(()=>{if(document.body.contains(sh))draw()},250)}}}};
   draw()}
 
 /* match */
@@ -775,93 +745,7 @@ function actMatch(sh){const all=shuffle(A.words);const per=6;const rounds=A.d.ty
   timer=setInterval(()=>{const t=$('#tm');if(!t){clearInterval(timer);return}t.textContent=Math.round((Date.now()-t0)/1000)+'s'},500);
   draw()}
 
-/* listen & choose */
-function actListen(sh){const own=A.words;const count=A.d.type==='learn'?8:10;
-  let qs=pick(own,A.d.type==='learn'?6:count);if(A.d.type==='learn')qs=qs.concat(prevWords(A.lv,A.n,2));qs=shuffle(qs);
-  if(A.hardMode)qs=pick(own,Math.min(10,own.length));
-  let i=0;sh.innerHTML=actShell('',0);
-  const pool=A.hardMode?ALLW:own.length>=4?own:ALLW;
-  const draw=()=>{const w=qs[i];sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';const mode=i%2?'ar':'en';
-    const opts=shuffle([w].concat(pick(pool.filter(x=>x.id!==w.id&&x.en!==w.en&&x.ar!==w.ar),3)));
-    $('#actBody').innerHTML=`<div class="qprompt"><p class="lbl">${mode==='en'?'اسمع واختر الكلمة المكتوبة':'اسمع واختر المعنى'}</p>
-     <button class="speaker" data-say="${esc(w.en)}" aria-label="استمع">${ic('play')}</button>
-     <div style="margin-top:12px"><button class="tg" data-say="${esc(w.en)}" data-slow="1">${ic('slow')} ببطء</button></div></div>
-     <div class="opts two">${opts.map(o=>`<button class="opt ${mode==='en'?'en':''}" data-k="${o.id}">${esc(mode==='en'?o.en:o.ar)}</button>`).join('')}</div>`;
-    setTimeout(()=>TTS.say(w.en),250);
-    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=b.dataset.k===w.id;
-      b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-k="${w.id}"]`).classList.add('right');
-      if(ok){A.right++;if(A.hardMode)easeHard(w)}else{A.wrong++;addHard(w)}
-      feedback(ok,`<span class="en">${esc(w.en)}</span> = ${esc(w.ar)}`,()=>{i++;if(i>=qs.length)finish();else draw()})})};
-  draw()}
-
-/* spelling */
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
-function actSpell(sh){const own=A.words;const n=A.d.type==='learn'?6:8;let qs=pick(own,Math.min(n,own.length));let i=0;
-  sh.innerHTML=actShell('',0);
-  const draw=()=>{const w=qs[i];sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';let hint=0;
-    const clean=w.en.replace(/\s*\(.*\)$/,'');
-    $('#actBody').innerHTML=`<div class="qprompt"><p class="lbl">اسمع واكتب الكلمة بالإنجليزي</p>
-      <button class="speaker" data-say="${esc(clean)}" aria-label="استمع">${ic('play')}</button>
-      <p style="margin-top:12px;color:var(--muted)">المعنى: <b style="color:var(--ink)">${esc(w.ar)}</b></p></div>
-      <input class="inp" id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" aria-label="اكتب الكلمة">
-      <div class="blanks" id="bl">${clean.replace(/[A-Za-z']/g,'_ ')}</div>
-      <div class="row2" style="margin-top:16px"><button class="btn ghost sm" id="hint">تلميح: حرف</button><button class="btn ghost sm" data-say="${esc(clean)}" data-slow="1">${ic('slow')} ببطء</button></div>
-      <div class="foot"><button class="btn" id="chk">تحقق</button></div>`;
-    setTimeout(()=>TTS.say(clean),250);const inp=$('#sp');inp.focus({preventScroll:true});
-    $('#hint').onclick=()=>{hint=Math.min(clean.length,hint+1);inp.value=clean.slice(0,hint);inp.focus()};
-    const check=()=>{const ok=norm(inp.value)===norm(clean)||norm(inp.value).replace(/'/g,'')===norm(clean).replace(/'/g,'');
-      inp.disabled=true;$('#chk').disabled=true;if(ok){A.right++;if(A.hardMode)easeHard(w)}else{A.wrong++;addHard(w)}
-      feedback(ok,`<span class="en" style="font-size:22px;font-weight:800">${esc(clean)}</span>`,()=>{i++;if(i>=qs.length)finish();else draw()})};
-    $('#chk').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())check()}};
-  draw()}
-
-/* sentence order */
-function orderQ(s,host,onDone){const toks=s[0].split(' ');const bank=shuffle(toks.map((t,k)=>({t,k})));let ans=[];
-  host.innerHTML=`<div class="qprompt"><p class="lbl">رتّب الكلمات عشان تكوّن الجملة</p><p class="arbig" style="font-size:22px">${esc(s[1])}</p></div>
-    <div class="answer" id="ans"></div><div class="bank" id="bank">${bank.map((b,j)=>`<button class="wtile" data-j="${j}">${esc(b.t)}</button>`).join('')}</div>
-    <div class="foot"><button class="btn" id="chk" disabled>تحقق</button></div>`;
-  const paint=()=>{$('#ans').innerHTML=ans.map((j,p)=>`<button class="wtile" data-p="${p}">${esc(bank[j].t)}</button>`).join('');
-    document.querySelectorAll('#bank .wtile').forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.j)));$('#chk').disabled=ans.length!==toks.length};
-  $('#bank').onclick=e=>{const b=e.target.closest('.wtile');if(!b||b.classList.contains('used'))return;ans.push(+b.dataset.j);TTS.say(bank[+b.dataset.j].t.replace(/[^A-Za-z']/g,''));paint()};
-  $('#ans').onclick=e=>{const b=e.target.closest('.wtile');if(!b)return;ans.splice(+b.dataset.p,1);paint()};
-  $('#chk').onclick=()=>{const got=ans.map(j=>bank[j].t).join(' ');const ok=norm(got)===norm(s[0]);$('#chk').disabled=true;TTS.say(s[0]);onDone(ok,`<span class="en">${esc(s[0])}</span>`)}}
-function actOrder(sh){const ss=shuffle(A.d.sents);let i=0;sh.innerHTML=actShell('',0);
-  const draw=()=>{sh.querySelector('.prog i').style.width=(i/ss.length*100)+'%';orderQ(ss[i],$('#actBody'),(ok,c)=>{ok?A.right++:A.wrong++;feedback(ok,c,()=>{i++;if(i>=ss.length)finish();else draw()})})};draw()}
-
-/* story */
-function actStory(sh){const lines=A.d.story;let showEn=true,showA=showAr(A.lv,'story'),playing=false,stopFlag=false;
-  const voiceOf=l=>/^B:|^Patient:/.test(l)?1:0;
-  sh.innerHTML=actShell('قصة اليوم');
-  const paint=()=>{$('#actBody').innerHTML=`<div class="note gold"><ol class="steps">
-      <li>اضغط «شغّل القصة» واسمع بدون ما تقرأ (أخفِ النص).</li><li>اسمعها مرة ثانية وأنت تقرأ النص الإنجليزي.</li><li>شغّل الترجمة وتأكد إنك فهمت كل سطر، ثم اضغط كل سطر ورده بصوتك.</li></ol></div>
-    <div class="toggles" style="margin-top:14px"><button class="tg" id="tEn" aria-pressed="${showEn}">النص الإنجليزي</button><button class="tg" id="tAr" aria-pressed="${showA}">الترجمة العربية</button></div>
-    <div class="row2" style="margin-bottom:14px"><button class="btn sm" id="pl" style="width:100%">${ic('play')} ${playing?'إيقاف':'شغّل القصة'}</button><button class="btn ghost sm" id="pls" style="width:100%">${ic('slow')} ببطء</button></div>
-    <div class="lines">${lines.map((l,k)=>`<button class="line" data-k="${k}"><span class="t"><span class="e ${showEn?'':'blur'}">${esc(l[0])}</span>${showA?`<span class="a">${esc(l[1])}</span>`:''}</span></button>`).join('')}</div>
-    <div class="foot"><button class="btn" id="done">سمعتها ٣ مرات وفهمتها</button></div>`;
-    $('#tEn').onclick=()=>{showEn=!showEn;paint()};$('#tAr').onclick=()=>{showA=!showA;paint()};
-    const playAll=async slow=>{if(playing){stopFlag=true;TTS.stop();playing=false;paint();return}playing=true;stopFlag=false;paint();
-      for(let k=0;k<lines.length&&!stopFlag;k++){document.querySelectorAll('.line').forEach((x,j)=>x.classList.toggle('on',j===k));await TTS.say(speakText(lines[k][0]),{slow,voice:voiceOf(lines[k][0])});await new Promise(r=>setTimeout(r,350))}
-      playing=false;if(!stopFlag)paint()};
-    $('#pl').onclick=()=>playAll(false);$('#pls').onclick=()=>playAll(true);
-    document.querySelectorAll('.line').forEach(b=>b.onclick=()=>{document.querySelectorAll('.line').forEach(x=>x.classList.remove('on'));b.classList.add('on');const l=lines[+b.dataset.k][0];TTS.say(speakText(l),{voice:voiceOf(l)})});
-    $('#done').onclick=()=>{stopFlag=true;finish()}};
-  paint()}
-
-/* speaking */
-function actSpeak(sh){const items=A.d.sents.concat(pick(A.d.story,2).map(l=>[speakText(l[0]),l[1].replace(/^[أب]:\s*|^\S+:\s*/,'')]));let i=0,good=0;
-  sh.innerHTML=actShell('',0);
-  const draw=()=>{const s=items[i];sh.querySelector('.prog i').style.width=(i/items.length*100)+'%';
-    $('#actBody').innerHTML=`<div class="qprompt"><p class="lbl">١) اسمع  ٢) قلها بصوت عالي  ٣) اسمع مرة ثانية وقارن</p>
-      <p class="big" style="font-size:clamp(22px,6vw,30px);line-height:1.4">${esc(s[0])}</p><p style="color:var(--muted);margin-top:8px">${esc(s[1])}</p></div>
-      <div class="row2" style="justify-content:center;display:flex;gap:14px"><button class="speaker" data-say="${esc(s[0])}" aria-label="استمع">${ic('play')}</button><button class="speaker" style="background:var(--surface);color:var(--lv);border:2px solid var(--line);box-shadow:0 6px 0 var(--line)" data-say="${esc(s[0])}" data-slow="1" aria-label="ببطء">${ic('slow')}</button></div>
-      <div class="note" style="margin-top:18px"><p><b>نصيحة:</b> قلّد الصوت كأنك ممثل: نفس السرعة ونفس النغمة. لو تبي، سجّل صوتك بمسجل الجوال وقارنه.</p></div>
-      <div class="foot"><div class="row2"><button class="btn ghost" id="again">أحتاج أعيد</button><button class="btn ok" id="ok">قلتها زين</button></div></div>`;
-    setTimeout(()=>TTS.say(s[0]),250);
-    $('#again').onclick=()=>TTS.say(s[0],{slow:true});
-    $('#ok').onclick=()=>{good++;i++;if(i>=items.length)finish();else draw()}};
-  draw()}
-
-/* quiz */
 function buildQuiz(){const {d,lv,n}=A;const own=A.words;const pool=own.length>=4?own:ALLW;const qs=[];
   const distract=(w,k=3,src=pool)=>pick(src.filter(x=>x.id!==w.id&&x.en!==w.en&&x.ar!==w.ar),k);
   const add=(type,w,extra)=>qs.push(Object.assign({type,w},extra||{}));
@@ -883,7 +767,7 @@ function fillFrom(sents,wl){for(const s of shuffle(sents)){for(const w of shuffl
 function actQuiz(sh){const qs=buildQuiz();let i=0,score=0;sh.innerHTML=actShell('',0);
   const done=()=>{const pct=Math.round(score/qs.length*100);const stars=pct>=100?3:pct>=90?2:pct>=80?1:0;finish({score:pct,stars})};
   const next=()=>{i++;if(i>=qs.length)done();else draw()};
-  const res=(ok,w,c)=>{if(ok){score++;A.right++;if(w)easeHard(w)}else{A.wrong++;if(w)addHard(w)}feedback(ok,c,next)};
+  const res=(ok,w,c)=>{if(ok){score++;A.right++}else A.wrong++;hit(w,ok);feedback(ok,c,next)};
   const draw=()=>{const q=qs[i],w=q.w,body=$('#actBody');sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';
     const optBtns=(field,isEn)=>`<div class="opts two">${q.opts.map(o=>`<button class="opt ${isEn?'en':''}" data-k="${o.id}">${esc(o[field])}</button>`).join('')}</div>`;
     const bindOpts=c=>document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=b.dataset.k===w.id;b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-k="${w.id}"]`).classList.add('right');if(q.type!=='rev')TTS.say(w.en);res(ok,w,c)});
@@ -891,32 +775,26 @@ function actQuiz(sh){const qs=buildQuiz();let i=0,score=0;sh.innerHTML=actShell(
     if(q.type==='mean'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">وش معنى هذي الكلمة؟</p><p class="big">${esc(w.en)}</p><button class="tg" style="margin-top:8px" data-say="${esc(w.en)}">${ic('play')} استمع</button></div>`+optBtns('ar');bindOpts(`<span class="en">${esc(w.en)}</span> = ${esc(w.ar)}`)}
     else if(q.type==='rev'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اختر الكلمة الإنجليزية لـ</p><p class="arbig">${esc(w.ar)}</p></div>`+optBtns('en',true);bindOpts(`${esc(w.ar)} = <span class="en">${esc(w.en)}</span>`)}
     else if(q.type==='listen'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اسمع واختر المعنى</p><button class="speaker" data-say="${esc(w.en)}" aria-label="استمع">${ic('play')}</button></div>`+optBtns('ar');setTimeout(()=>TTS.say(w.en),250);bindOpts(`<span class="en">${esc(w.en)}</span> = ${esc(w.ar)}`)}
-    else if(q.type==='fill'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اختر الكلمة المناسبة للفراغ</p><p class="big" style="font-size:clamp(20px,5.5vw,26px);line-height:1.5">${esc(q.text)}</p><p style="color:var(--muted);margin-top:6px">${esc(q.s[1])}</p></div>`+optBtns('en',true);bindOpts(`<span class="en">${esc(q.s[0])}</span>`)}
+    else if(q.type==='fill'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اختر الكلمة المناسبة للفراغ</p><p class="big" style="font-size:clamp(20px,5.5vw,26px);line-height:1.5">${esc(q.text)}</p><p style="color:var(--muted);margin-top:6px">${esc(q.s[1])}</p></div>`+optBtns('en',true);bindOpts(`<span class="en">${X.wz(q.s[0],q.s[1])}</span>`)}
     else if(q.type==='spell'){const clean=w.en.replace(/\s*\(.*\)$/,'');body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اسمع واكتب</p><button class="speaker" data-say="${esc(clean)}">${ic('play')}</button><p style="margin-top:10px;color:var(--muted)">المعنى: <b style="color:var(--ink)">${esc(w.ar)}</b></p></div><input class="inp" id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب"><div class="blanks">${clean.replace(/[A-Za-z']/g,'_ ')}</div><div class="foot"><button class="btn" id="chk">تحقق</button></div>`;
-      setTimeout(()=>TTS.say(clean),250);const inp=$('#sp');inp.focus({preventScroll:true});const ck=()=>{inp.disabled=true;$('#chk').disabled=true;res(norm(inp.value).replace(/'/g,'')===norm(clean).replace(/'/g,''),w,`<span class="en" style="font-size:22px;font-weight:800">${esc(clean)}</span>`)};$('#chk').onclick=ck;inp.onkeydown=e=>{if(e.key==='Enter'&&inp.value.trim())ck()}}
-    else if(q.type==='order'){const host=document.createElement('div');body.innerHTML=tag;body.appendChild(host);orderQ(q.s,host,(ok,c)=>res(ok,null,c))}
+      setTimeout(()=>TTS.say(clean),250);const inp=$('#sp');const ck=()=>{if(inp.disabled||!inp.value.trim())return;inp.disabled=true;$('#chk').disabled=true;res(norm(inp.value).replace(/'/g,'')===norm(clean).replace(/'/g,''),w,`<span class="en" style="font-size:22px;font-weight:800">${esc(clean)}</span>`)};$('#chk').onclick=ck;KB.bind(inp,{enter:ck});inp.focus({preventScroll:true})}
+    else if(q.type==='order'){const host=document.createElement('div');body.innerHTML=tag;body.appendChild(host);orderQ(q.s,host,ok=>{if(ok){score++;A.right++}else A.wrong++;sentFb(ok,q.s,next)})}
   };
   draw()}
-
-/* notebook task */
-function actTask(sh){sh.innerHTML=actShell('مهمة الدفتر');
-  $('#actBody').innerHTML=`<div class="rule"><h2>مهمة الدفتر</h2><p class="x">${esc(A.d.task)}</p>
-   <div class="note" style="margin-top:16px"><p><b>ليش الدفتر؟</b> الكتابة باليد تثبت الكلمة أكثر من أي لعبة. خصص دفتر للإنجليزي واكتب فيه كل يوم تاريخ اليوم ورقم الدرس.</p><p>استخدم كلمات اليوم، وإذا احتجت تتأكد من جملة، اسمعها من صفحة اليوم.</p></div>
-   <div class="foot"><button class="btn" id="done">${ic('check')} خلصت المهمة</button></div></div>`;
-  $('#done').onclick=()=>finish()}
 
 /* ---------- plan page ---------- */
 function planHTML(){return `<div class="shead"><div class="wrap"><button class="iconbtn" data-go="home" aria-label="رجوع">${ic('back')}</button><h3>الخطة والملفات</h3></div></div>
  <div class="wrap sbody plan">
   <h2>خطة ٩٠ يوم: من الصفر إلى محادثة</h2>
-  <p style="color:var(--muted);margin-top:6px">٣ مستويات، كل مستوى ٣٠ يوم. كل يوم تقريباً ٤٥ دقيقة، ويغطي الاستماع والقراءة والكتابة والكلام مع بعض. المجموع ٩٠٠ كلمة من أكثر الكلمات استخداماً.</p>
-  <section class="sec"><h3>${ic('target')} روتينك اليومي (٤٥ دقيقة)</h3><div class="routine">
-   <div class="rt"><span class="m en">5m</span><span>قاعدة اليوم: نطق في المستوى الأول، وقواعد في الثاني والثالث</span></div>
-   <div class="rt"><span class="m en">10m</span><span>بطاقات الكلمات: ١٢ كلمة، كل كلمة تسمعها وتقولها ٣ مرات</span></div>
-   <div class="rt"><span class="m en">10m</span><span>الألعاب: توصيل، واسمع واختر، واكتب اللي تسمعه</span></div>
-   <div class="rt"><span class="m en">10m</span><span>الجمل والقصة: رتّب الجمل واسمع القصة ٣ مرات</span></div>
-   <div class="rt"><span class="m en">5m</span><span>تحدي الكلام: تقلّد الجمل بصوتك</span></div>
-   <div class="rt"><span class="m en">5m</span><span>اختبار اليوم ومهمة الدفتر</span></div></div></section>
+  <p style="color:var(--muted);margin-top:6px">٣ مستويات، كل مستوى ٣٠ يوم. كل يوم تقريباً ساعة، ويغطي الاستماع والقراءة والكتابة والكلام مع بعض. المجموع ٩٠٠ كلمة من أكثر الكلمات استخداماً.</p>
+  <section class="sec"><h3>${ic('target')} روتينك اليومي (تقريباً ساعة)</h3><div class="routine">
+   <div class="rt"><span class="m en">10m</span><span>القاعدة وبطاقات الكلمات: اسمع وقل، واضغط أي كلمة تبي شرحها</span></div>
+   <div class="rt"><span class="m en">5m</span><span>اسمع واختر: ٣٠ سؤال فيها كلمات اليوم والدرس السابق ومراجعة</span></div>
+   <div class="rt"><span class="m en">10m</span><span>اكتب كلمات اليوم كلها، ورتّب الجمل</span></div>
+   <div class="rt"><span class="m en">10m</span><span>اكتب الجملة كاملة، وصلّح أخطاءك</span></div>
+   <div class="rt"><span class="m en">10m</span><span>قصة اليوم والاختبار</span></div>
+   <div class="rt"><span class="m en">10m</span><span>اكتب من راسك، والموقع يراجع كتابتك</span></div>
+   <div class="rt"><span class="m en">5m</span><span>قصة الاستماع: اسمع وتابع النص</span></div></div></section>
   <section class="sec"><h3>${ic('trail')} المستويات</h3><div style="display:grid;gap:12px">
    ${DATA.map((L,k)=>`<div class="lvcard lv-${L.id}"><div class="hd"><b>${L.name}: ${L.sub}</b><span class="en">Days ${k*30+1}–${k*30+30}</span></div><div class="bd">
      ${['<ul><li>قواعد النطق اللي تضيّعك: sh, th, ee, الـ e السحرية، الحروف الصامتة...</li><li>٣٠٠ كلمة أساسية: العائلة، الأكل، البيت، الأرقام، الأماكن، الوقت</li><li>جمل بسيطة: I am / I have / I want / Where is...</li></ul><p><b>بعدها:</b> تقرأ أغلب الكلمات صح وتفهم جمل قصيرة.</p>',
@@ -972,6 +850,7 @@ function setHTML(){const s=S.set;const opt=(k,v,t)=>`<button class="tg" data-set
   <div class="wrap sbody set">
    ${Auth.on?`<div class="setrow"><b>حسابك</b>${Auth.user?`<p style="margin-bottom:10px">مسجّل باسم <b class="en" style="color:var(--ink)">${esc(Auth.user.email||Auth.user.displayName||'')}</b>. تقدمك ينحفظ تلقائياً على حسابك.</p><button class="btn ghost sm" id="signout">تسجيل الخروج</button>`:`<p>سجّل دخول عشان ينحفظ تقدمك وتكمّل من أي جهاز.</p><button class="btn sm" data-go="login">تسجيل الدخول</button>`}</div>`:''}
    <div class="setrow"><b>الترجمة العربية</b><p>«تلقائي» يخفف الترجمة كل ما تقدمت في المستويات، وهو المنصوح فيه.</p><div class="toggles">${opt('tr','auto','تلقائي')}${opt('tr','on','دائماً ظاهرة')}${opt('tr','off','مخفية')}</div></div>
+   <div class="setrow"><b>كيبورد الجوال</b><p>كيبورد الموقع إنجليزي دايم، فما تحتاج تغير لغة جهازك.</p><div class="toggles">${s.kb==='dev'?opt('kb','site','كيبورد الموقع'):`<button class="tg" data-set="kb" data-v="site" aria-pressed="true">كيبورد الموقع</button>`}${opt('kb','dev','كيبورد الجهاز')}</div></div>
    <div class="setrow"><b>سرعة الصوت</b><div class="toggles">${opt('rate','n','عادية')}${opt('rate','s','أبطأ شوي')}</div></div>
    <div class="setrow"><b>الأصوات</b><p>الصوت الأساسي يقرأ الكلمات والجمل، والصوت الثاني هو الشخص الثاني في الحوارات (رجل).</p>${voicePick('vA','الصوت الأساسي',TTS.english(),TTS.mainVoice())}${voicePick('vB','الصوت الثاني (رجل)',TTS.male().length?TTS.male():TTS.english(),TTS.secondVoice(),1)}
      <p style="margin-top:10px;font-size:13px">لأوضح صوت على الماك أو الآيفون: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الصوت ← أضف صوت إنجليزي «Enhanced» أو «Premium» (مثل Evan أو Nathan للرجل، وAva أو Zoe للمرأة)، ثم ارجع هنا واختاره.</p></div>
@@ -989,7 +868,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.day){const n=+t.dataset.day;const lv=S.cur;if(!dayOpen(lv,n)){toast('خلّص اختبار اليوم اللي قبله أول بنسبة ٨٠٪');return}go({name:'day',lv,n,scroll:scrollY});return}
   if(t.dataset.go){const g=t.dataset.go;if(g==='home'){go({name:'home',scroll:view.scroll||0})}else go({name:g,scroll:scrollY});return}
   if(t.dataset.act){const lv=view.lv,n=view.n;hideFb();openAct(lv,n,t.dataset.act);return}
-  if(t.dataset.close||t.dataset.backday){hideFb();if(A&&A.hardMode)go({name:'home'});else go({name:'day',lv:view.lv,n:view.n,scroll:view.scroll});return}
+  if(t.dataset.close||t.dataset.backday){hideFb();if(A&&A.hardMode)go({name:'home'});else if(view.back)go({name:view.back});else go({name:'day',lv:view.lv,n:view.n,scroll:view.scroll});return}
   if(t.dataset.again){hideFb();openAct(view.lv,view.n,view.id,view.extra);return}
   if(t.dataset.hard){if(!Object.keys(S.hard).length)return;const ks=Object.keys(S.hard);const lv=W[ks[0]].lv;go({name:'act',lv,n:W[ks[0]].day,id:ks.length>=4?'listen':'cards',extra:'hard'});return}
   if(t.dataset.set){let v=t.dataset.v;if(v==='true')v=true;if(v==='false')v=false;S.set[t.dataset.set]=v;Store.save();render();return}
@@ -1000,6 +879,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
 
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.voice){S.set[t.dataset.voice]=t.value;Store.save();TTS.say(t.dataset.voice==='vB'?'Hi, I am the second speaker.':'Hello! Welcome to your English trail.',{voice:t.dataset.voice==='vB'?1:0})}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-testv]');if(b)TTS.say(b.dataset.testv==='1'?'Hi, I am the second speaker.':'Hello! Welcome to your English trail.',{voice:+b.dataset.testv})});
+</script>
+<script src="data2.js?v=5"></script>
+<script src="tales.js?v=5"></script>
+<script src="check.js?v=5"></script>
+<script src="explain.js?v=5"></script>
+<script src="practice.js?v=5"></script>
+<script>
 Store.init();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
