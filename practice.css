@@ -38,6 +38,7 @@
 .ta{text-align:left;font-size:20px;line-height:1.6;font-weight:400;resize:vertical}.ta.free{min-height:170px}
 .why{margin-top:10px;line-height:1.8}.why ul{margin:6px 0;padding:0;list-style:none;display:grid;gap:8px}.why li{background:var(--bad-soft);border-radius:12px;padding:8px 12px}
 .why .ans{background:var(--ok-soft);border-radius:12px;padding:8px 12px;font-size:19px;direction:ltr;text-align:left}
+.hnt{background:var(--gold-soft);border-radius:12px;padding:8px 12px}
 .mk{direction:ltr;text-align:center;font-size:22px;font-weight:600}.bad .en,.why .bad,.mk .bad{color:var(--bad)}.cutw{text-decoration:line-through}.gap{color:var(--bad);font-weight:800}.okc,.okh{color:var(--ok)}.badh{color:var(--bad)}.okh svg{vertical-align:-5px}
 .why h4{margin:6px 0}.why .big{font-size:22px}
 .txt{direction:ltr;text-align:left;white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.txt mark{background:var(--bad-soft);color:var(--bad);border-bottom:2px solid var(--bad);cursor:pointer;border-radius:4px}
