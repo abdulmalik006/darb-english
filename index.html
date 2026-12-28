@@ -448,7 +448,7 @@ const Auth={on:false,user:null,fb:null,db:null,
       firebase.initializeApp(cfg);this.fb=firebase.auth();this.db=firebase.firestore();this.on=true;
       try{await this.fb.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
       try{await this.fb.getRedirectResult()}catch(e){if(e&&e.code)toast(authErr(e))}
-      this.fb.onAuthStateChanged(u=>Store.onUser(u));render();
+      this.fb.onAuthStateChanged(u=>Store.onUser(u));softRender();
     }catch(e){console.warn('auth off',e);this.on=false}},
   google(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     return this.fb.signInWithPopup(p).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))return this.fb.signInWithRedirect(p);throw e})},
@@ -462,13 +462,13 @@ const Store={base:'darb-en-v1',uid:null,ref:null,busy:false,again:false,t:0,sync
   readLocal(k){try{const l=JSON.parse(localStorage.getItem(k)||'null');return l?merge(l):null}catch(e){return null}},
   async init(){S=this.readLocal(this.key())||this.readLocal(this.base)||fresh();render();Auth.init()},
   async onUser(u){Auth.user=u;
-    if(!u){this.uid=null;this.ref=null;this.synced=false;S=this.readLocal(this.key())||fresh();render();return}
+    if(!u){this.uid=null;this.ref=null;this.synced=false;S=this.readLocal(this.key())||fresh();softRender();return}
     this.uid=u.uid;this.ref=Auth.db.collection('users').doc(u.uid);
     const guest=this.readLocal(this.base+':guest')||this.readLocal(this.base);const mine=this.readLocal(this.key());
     let best=mine||fresh();
     try{const snap=await this.ref.get();if(snap.exists){const r=merge(snap.data().p||snap.data());if((r.xp||0)>=(best.xp||0))best=r}}catch(e){console.warn(e)}
     if(guest&&(guest.xp||0)>(best.xp||0)){best=guest;try{localStorage.removeItem(this.base+':guest');localStorage.removeItem(this.base)}catch(e){}}
-    S=best;this.synced=true;this.save(true);render();
+    S=best;this.synced=true;this.save(true);softRender();
     if(view.name==='login')go({name:'home'});toast('أهلاً '+(u.displayName||u.email||'')+'، تقدمك محفوظ على حسابك');},
   save(now){try{localStorage.setItem(this.key(),JSON.stringify(S))}catch(e){}clearTimeout(this.t);this.t=setTimeout(()=>this.flush(),now?10:1200)},
   async flush(){if(!this.ref)return;if(this.busy){this.again=true;return}this.busy=true;
@@ -590,6 +590,8 @@ let missionsFor=()=>[];
 /* ---------- router ---------- */
 let view={name:'home'};
 function go(v){TTS.stop();KB.hide();X.close();hideFb();view=v;render();const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=0;else if(v.name==='home'&&v.keep!==true)window.scrollTo(0,v.scroll||0)}
+/* تحميل الحساب ما يعيد التمرين المفتوح من أوله */
+function softRender(){if(view.name==='act'&&$('#actSheet'))return;render()}
 function render(){const app=$('#app');document.documentElement.className='lv-'+(view.lv||S.cur);
   app.className='lv-'+(view.lv||S.cur);
   if(view.name==='home')app.innerHTML=homeHTML();
@@ -884,7 +886,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-testv]');i
 <script src="tales.js?v=5"></script>
 <script src="check.js?v=5"></script>
 <script src="explain.js?v=5"></script>
-<script src="practice.js?v=6"></script>
+<script src="practice.js?v=7"></script>
 <script>
 Store.init();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

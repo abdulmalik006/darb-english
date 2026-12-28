@@ -89,10 +89,10 @@ return {bind,hide,touch}})();
 const alive=sh=>()=>document.body.contains(sh);
 let flT=0;
 function flash(html,ms,next){const live=alive($('#actSheet'));let f=$('.fl');if(!f){f=document.createElement('button');f.className='fl';document.body.appendChild(f)}
-  f.innerHTML=`${ic('check')}<span>${html}</span>`;requestAnimationFrame(()=>f.classList.add('show'));let done=false;clearTimeout(flT);
+  f.innerHTML=`${ic('check')}<span>${html}</span>`;void f.offsetWidth;f.classList.add('show');let done=false;clearTimeout(flT);
   const go=()=>{if(done)return;done=true;clearTimeout(flT);f.classList.remove('show');if(live())next()};flT=setTimeout(go,ms);f.onclick=go}
 function hideFb(){const fb=$('.fb');if(fb)fb.classList.remove('show');const f=$('.fl');if(f)f.classList.remove('show')}
-function fbar(cls,html){let fb=$('.fb');if(!fb){fb=document.createElement('div');fb.className='fb';document.body.appendChild(fb)}fb.className='fb '+cls;fb.innerHTML=`<div class="wrap">${html}</div>`;requestAnimationFrame(()=>fb.classList.add('show'));return fb}
+function fbar(cls,html){let fb=$('.fb');if(!fb){fb=document.createElement('div');fb.className='fb';document.body.appendChild(fb)}fb.className='fb '+cls;fb.innerHTML=`<div class="wrap">${html}</div>`;void fb.offsetWidth;fb.classList.add('show');return fb}
 function feedback(ok,corr,next,o={}){KB.hide();if(ok){flash(corr||'صح عليك!',o.ms||900,next);return}
   const live=alive($('#actSheet'));fbar('bad',`<h4>غلط. الصح:</h4><div class="corr">${corr||''}</div><button class="btn bad" id="fbNext">فهمت، كمّل</button>`);
   $('#fbNext').onclick=()=>{hideFb();if(live())next()};$('#fbNext').focus({preventScroll:true})}
@@ -181,11 +181,13 @@ function actSpell(sh){const own=A.words;const qs=pick(own,Math.min(A.d.type==='l
 /* ---------- ترتيب الجملة ---------- */
 function orderQ(s,host,onDone){const toks=s[0].split(' ');let bank=shuffle(toks.map((t,k)=>({t,k})));if(toks.length>2&&bank.every((b,j)=>b.k===j))bank.reverse();let ans=[];
   host.innerHTML=`<div class="qprompt"><p class="lbl">رتّب الكلمات عشان تكوّن الجملة</p><p class="arbig" style="font-size:22px">${esc(s[1])}</p></div>
-    <div class="answer" id="ans"></div><div class="bank" id="bank">${bank.map((b,j)=>`<button class="wtile" data-j="${j}">${esc(b.t)}</button>`).join('')}</div>`;
+    <div class="answer" id="ans"></div><div class="bank" id="bank">${bank.map((b,j)=>`<button class="wtile" data-j="${j}">${esc(b.t)}</button>`).join('')}</div>
+    <p class="cnt" id="ohint"></p><div class="foot"><button class="btn" id="ock" disabled>تأكيد</button></div>`;
   let over=false;
   const paint=()=>{$('#ans').innerHTML=ans.map((j,p)=>`<button class="wtile" data-p="${p}">${esc(bank[j].t)}</button>`).join('');
-    document.querySelectorAll('#bank .wtile').forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.j)));if(ans.length===toks.length&&!over){over=true;const got=ans.map(j=>bank[j].t).join(' ');const ok=norm(got)===norm(s[0]);$('#ans').classList.add(ok?'yes':'no');setTimeout(()=>{if(document.body.contains(host))onDone(ok)},ok?250:500)}};
-  $('#bank').onclick=e=>{const b=e.target.closest('.wtile');if(!b||over||b.classList.contains('used'))return;ans.push(+b.dataset.j);const sw=bank[+b.dataset.j].t.replace(/[^A-Za-z']/g,'');if(sw&&ans.length<toks.length)TTS.say(sw);paint()};
+    document.querySelectorAll('#bank .wtile').forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.j)));const full=ans.length===toks.length;$('#ock').disabled=!full||over;$('#ohint').textContent=full?'تبي تغيّر؟ اضغط أي كلمة فوق وترجع تحت':''};
+  $('#ock').onclick=()=>{if(over||ans.length!==toks.length)return;over=true;$('#ock').disabled=true;$('#ohint').textContent='';const got=ans.map(j=>bank[j].t).join(' ');const ok=norm(got)===norm(s[0]);$('#ans').classList.add(ok?'yes':'no');setTimeout(()=>{if(document.body.contains(host))onDone(ok)},ok?250:500)};
+  $('#bank').onclick=e=>{const b=e.target.closest('.wtile');if(!b||over||b.classList.contains('used'))return;ans.push(+b.dataset.j);const sw=bank[+b.dataset.j].t.replace(/[^A-Za-z']/g,'');if(sw)TTS.say(sw);paint()};
   $('#ans').onclick=e=>{const b=e.target.closest('.wtile');if(!b||over)return;ans.splice(+b.dataset.p,1);paint()}}
 function actOrder(sh){const ss=shuffle(A.d.sents);let i=0;const re=new Set();sh.innerHTML=actShell('',0);
   const draw=()=>{sh.querySelector('.prog i').style.width=(i/ss.length*100)+'%';const s=ss[i];orderQ(s,$('#actBody'),ok=>{ok?A.right++:A.wrong++;if(!ok&&!re.has(s)){re.add(s);ss.push(s)}sentFb(ok,s,()=>{i++;if(i>=ss.length)finish();else draw()})})};draw()}
