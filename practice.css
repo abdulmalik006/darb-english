@@ -62,3 +62,8 @@
 .wri{margin-bottom:10px}.wri>p.en{direction:ltr;text-align:left;white-space:pre-wrap;margin-top:4px}.wri small{color:var(--muted)}
 @media (max-width:360px){.k{height:42px;font-size:19px}.kr{gap:4px}}
 @media (prefers-reduced-motion:reduce){.fl,.tln,.w{transition:none}}
+/* الإجابات السابقة */
+.hs{position:fixed;inset:0;z-index:75;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;display:none;padding-top:env(safe-area-inset-top,0px)}.hs.show{display:block}
+.hsb{display:grid;gap:14px}.hsb h4{margin:0 0 4px;color:var(--lv);font-size:15px}.hsm{direction:ltr;text-align:left;font-size:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}.hsm.bad{color:var(--bad)}
+.hsc{display:flex;gap:12px;align-items:center;direction:ltr;background:var(--ok-soft);border-radius:12px;padding:10px 12px}.hsc p{font-size:20px;line-height:1.6;flex:1;text-align:left}.hsb .tip{color:var(--muted)}
+.hsb details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}.hsb summary{font-weight:800;cursor:pointer}.hsw{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.hsw li{border-top:1px solid var(--line);padding-top:8px;line-height:1.7}.hsw span{color:var(--muted)}

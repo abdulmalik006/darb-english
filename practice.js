@@ -90,7 +90,7 @@ const alive=sh=>()=>document.body.contains(sh);
 let flT=0;
 function flash(html,ms,next){const live=alive($('#actSheet'));let f=$('.fl');if(!f){f=document.createElement('button');f.className='fl';document.body.appendChild(f)}
   f.innerHTML=`${ic('check')}<span>${html}</span>`;void f.offsetWidth;f.classList.add('show');let done=false;clearTimeout(flT);
-  const go=()=>{if(done)return;done=true;clearTimeout(flT);f.classList.remove('show');if(live())next()};flT=setTimeout(go,ms);f.onclick=go}
+  const go=()=>{if(done)return;if(Hs.on){clearTimeout(flT);flT=setTimeout(go,400);return}done=true;clearTimeout(flT);f.classList.remove('show');if(live())next()};flT=setTimeout(go,ms);f.onclick=go}
 function hideFb(){const fb=$('.fb');if(fb)fb.classList.remove('show');const f=$('.fl');if(f)f.classList.remove('show')}
 function fbar(cls,html){let fb=$('.fb');if(!fb){fb=document.createElement('div');fb.className='fb';document.body.appendChild(fb)}fb.className='fb '+cls;fb.innerHTML=`<div class="wrap">${html}</div>`;void fb.offsetWidth;fb.classList.add('show');return fb}
 function feedback(ok,corr,next,o={}){KB.hide();if(ok){flash(corr||'صح عليك!',o.ms||900,next);return}
@@ -100,9 +100,28 @@ function feedback(ok,corr,next,o={}){KB.hide();if(ok){flash(corr||'صح عليك
 function sentFb(ok,s,next){const live=alive($('#actSheet'));let t=0,over=false;
   fbar(ok?'ok':'bad',`<h4>${ok?pick(['صح عليك!','بالضبط!','ممتاز!'],1)[0]:'غلط. الجملة الصحيحة:'}</h4><div class="corr big">${X.wz(s[0],s[1])}</div><small class="tip">اضغط أي كلمة تعرف ليش جات هنا</small><div class="row2"><button class="btn ghost" id="fbRe">${ic('play')} اسمعها مرة ثانية</button><button class="btn ${ok?'ok':'bad'}" id="fbNext">${ok?'التالي':'فهمت، كمّل'}</button></div>`);
   const go=()=>{if(over)return;over=true;clearTimeout(t);hideFb();X.close();if(live()){TTS.stop();next()}};
-  const arm=()=>{clearTimeout(t);if(ok&&!over)t=setTimeout(()=>{if(over)return;if(!live()){over=true;return}if(X.isOpen()){arm();return}go()},2600)};
+  const arm=()=>{clearTimeout(t);if(ok&&!over)t=setTimeout(()=>{if(over)return;if(!live()){over=true;return}if(X.isOpen()||Hs.on){arm();return}go()},2600)};
   const play=()=>{clearTimeout(t);TTS.say(s[0]).then(()=>{if(!over)arm()})};
   $('#fbNext').onclick=go;$('#fbRe').onclick=play;play()}
+
+/* ---------- السابق: يرجع يشوف وش كتب وليش، وسؤاله الحالي يبقى مثل ما هو ---------- */
+const Hs={on:false,k:0,el:null,foc:null,
+  add(o){if(!A)return;(A.hist=A.hist||[]).push(o);const w=document.querySelector('#actSheet .shead .wrap');if(w&&!w.querySelector('#hBack')){const b=document.createElement('button');b.className='tg';b.id='hBack';b.textContent='السابق';b.onclick=()=>this.open();w.appendChild(b)}},
+  open(){if(!A||!A.hist||!A.hist.length)return;this.foc=document.querySelector('#actBody .inp');KB.hide();TTS.stop();this.k=A.hist.length-1;if(!this.el){this.el=document.createElement('div');this.el.className='hs';this.el.setAttribute('role','dialog');this.el.setAttribute('aria-label','إجاباتك السابقة');document.body.appendChild(this.el);
+      this.el.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;if(h==='x')this.close();else{this.k+=h==='p'?-1:1;TTS.stop();this.draw()}})}
+    this.on=true;this.el.classList.add('show');this.draw()},
+  off(){this.on=false;if(this.el)this.el.classList.remove('show')},
+  close(){this.off();X.close();TTS.stop();const i=this.foc;if(i&&document.body.contains(i)&&!i.classList.contains('yes')&&!i.disabled){i.focus({preventScroll:true});if(KB.touch())i.click()}},
+  draw(){const l=A.hist,h=l[this.k],sent=/\s/.test(h.en)&&!h.w;const f=(h.tries||[]).length;const res=!h.ok||f?['m',h.ok?'غلطت فيها وصلحتها':'كانت غلط']:h.help?['m','صح، مع تلميح']:['o','صح من أول مرة'];
+    this.el.innerHTML=`<div class="shead"><div class="wrap"><button class="iconbtn" data-h="x" aria-label="رجوع لمكاني">${ic('close')}</button><h3>إجاباتك السابقة</h3><span class="cnt">${arNum(this.k+1)} من ${arNum(l.length)}</span></div></div>
+     <div class="wrap sbody hsb"><p class="arbig" style="font-size:22px;text-align:center">${esc(h.ar)}</p><p class="xpv ${res[0]}">${res[1]}</p>
+     ${h.mine?`<section><h4>${h.lbl||'كتبت'}</h4><p class="hsm en ${h.ok?'':'bad'}">${esc(h.mine)}</p></section>`:''}
+     ${f?`<section><h4>أخطاءك فيها</h4><div class="why"><ul>${h.tries.map(t=>`<li>${t.m?`<p class="mk en">${t.m}</p>`:''}${t.x.map(x=>`<p>${x}</p>`).join('')}</li>`).join('')}</ul></div></section>`:''}
+     <section><h4>الصح</h4><div class="hsc">${sayBtn(h.en)}<p class="en">${h.w?X.one(h.en,h.ar):X.wz(h.en,h.ar)}</p></div><small class="tip">اضغط أي كلمة يطلع لك شرحها</small></section>
+     ${sent?`<details><summary>ليش انكتبت كذا؟ كلمة كلمة</summary><ul class="hsw">${X.toks(h.en).map((t,i)=>{const r=X.info(h.en,i);return`<li><p><b class="en">${esc(t.w)}</b> <span>${esc(r.ar||'')}</span></p><p>${r.why||''}</p></li>`}).join('')}</ul></details>`:h.w&&useOf(h.w)?`<section><h4>متى تستخدمها</h4><p>${esc(useOf(h.w))}</p></section>`:''}
+      <div class="foot"><div class="row2" ${l.length<2?'hidden':''}><button class="btn ghost" data-h="p" ${this.k?'':'disabled'}>اللي قبله</button><button class="btn ghost" data-h="n" ${this.k<l.length-1?'':'disabled'}>اللي بعده</button></div><button class="btn" data-h="x" style="margin-top:10px">رجوع لمكاني</button></div></div>`;this.el.scrollTop=0}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&Hs.on&&!X.isOpen())Hs.close()},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-hist]'))Hs.open()});
 
 /* ---------- المقارنة بين اللي كتبته والمطلوب ---------- */
 const EXP={"i'm":'i am',"you're":'you are',"he's":'he is',"she's":'she is',"it's":'it is',"we're":'we are',"they're":'they are',"that's":'that is',"what's":'what is',"where's":'where is',"who's":'who is',"there's":'there is',"here's":'here is',"how's":'how is',"don't":'do not',"doesn't":'does not',"didn't":'did not',"can't":'can not',cannot:'can not',"won't":'will not',"isn't":'is not',"aren't":'are not',"wasn't":'was not',"weren't":'were not',"couldn't":'could not',"wouldn't":'would not',"shouldn't":'should not',"mustn't":'must not',"haven't":'have not',"hasn't":'has not',"i'll":'i will',"you'll":'you will',"he'll":'he will',"we'll":'we will',"i've":'i have',"we've":'we have',"i'd":'i would',"let's":'let us',ok:'okay'};
@@ -179,11 +198,12 @@ function actListen(sh){const qs=listenQueue();const total=qs.length;let i=0,left
       b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-k="${w.id}"]`).classList.add('right');
       if(ok){A.right++;if(!q.re)hit(w,true)}else{A.wrong++;hit(w,false);if(!q.re)qs.push({w,k:'',re:1,m:mode==='en'?'ar':'en'})}
       if(!ok)TTS.say(w.en);
+      Hs.add({w,en:w.en,ar:w.ar,ok,lbl:'اخترت',mine:ok?'':b.textContent});
       feedback(ok,`${X.one(w.en,w.ar)} = ${esc(w.ar)}`,()=>{i++;if(i>=qs.length)finish();else draw()},{ms:first?1900:850})})};
   if(!qs.length){finish();return}draw()}
 
 /* ---------- كتابة كلمة: إذا غلطت تصلحها ---------- */
-function spellBox(host,w,done){const cl=X.clean(w.en);let bad=0,over=false;
+function spellBox(host,w,done){const cl=X.clean(w.en);let bad=0,over=false,help=false;const tries=[];
   host.innerHTML=`<div class="qprompt"><p class="lbl">اسمع واكتب الكلمة</p><button class="speaker" data-say="${esc(cl)}" aria-label="استمع">${ic('play')}</button>
     <p style="margin-top:12px;color:var(--muted)">المعنى: <b style="color:var(--ink)">${esc(w.ar)}</b></p></div>
     <input class="inp" id="sp" aria-label="اكتب الكلمة"><div class="blanks" id="bl">${esc(cl).replace(/[A-Za-z']/g,'_ ')}</div><div id="why" class="why" role="status"></div>
@@ -191,11 +211,11 @@ function spellBox(host,w,done){const cl=X.clean(w.en);let bad=0,over=false;
     <div class="foot"><button class="btn" id="chk">تحقق</button></div>`;
   const inp=$('#sp');const live=alive(host);
   const check=()=>{if(over||!inp.value.trim())return;const v=norm(inp.value),t=norm(cl);const ok=v===t||v.replace(/[' ]/g,'')===t.replace(/[' ]/g,'');
-    if(ok){over=true;inp.classList.remove('no');inp.classList.add('yes');flash(bad?`تصلحت: <b class="en">${esc(cl)}</b>`:`<b class="en">${esc(cl)}</b> = ${esc(w.ar)}`,bad?1000:800,()=>done(!bad));return}
-    bad++;inp.classList.add('no');TTS.say(cl);const g=[...v],c=[...t];const o=diff(g,c);
+    if(ok){over=true;inp.classList.remove('no');inp.classList.add('yes');Hs.add({w,en:cl,ar:w.ar,ok:true,help,tries,mine:inp.value.trim()});flash(bad?`تصلحت: <b class="en">${esc(cl)}</b>`:`<b class="en">${esc(cl)}</b> = ${esc(w.ar)}`,bad?1000:800,()=>done(!bad));return}
+    bad++;inp._l=inp.value;inp.classList.add('no');TTS.say(cl);const g=[...v],c=[...t];const o=diff(g,c);tries.push({m:o.map(([k,x,y])=>k==='='?`<span>${esc(x)}</span>`:k==='+'?'<span class="gap">＿</span>':`<span class="bad">${esc(x)}</span>`).join(''),x:[]});
     $('#why').innerHTML=`<p class="mk en">${o.map(([k,x,y])=>k==='='?`<span>${esc(x)}</span>`:k==='+'?'<span class="gap">＿</span>':`<span class="bad">${esc(x)}</span>`).join('')}</p><p>${bad>1?`الصح: <b class="en big">${esc(cl)}</b>. اكتبها صح عشان نكمل.`:'فيه خطأ: الأحمر غلط أو زايد، والخط مكان حرف ناقص. صلّحها.'}</p>`;inp.focus({preventScroll:true})};
   KB.bind(inp,{enter:check});inp.addEventListener('input',()=>inp.classList.remove('no'));
-  $('#chk').onclick=check;$('#hint').onclick=()=>{if(!over)putHint(inp,hintLetter(inp.value,cl))};
+  $('#chk').onclick=check;$('#hint').onclick=()=>{if(over)return;help=true;const h=hintLetter(inp.value,cl);if(/^هنا/.test(h.msg)&&inp._l!==inp.value)tries.push({x:[h.msg.replace(/ (صلّحته|شلته|حطيته|حطيتها) لك\.$/,'')]});putHint(inp,h)};
   setTimeout(()=>{if(live())TTS.say(cl)},200);inp.focus({preventScroll:true})}
 function actSpell(sh){const own=A.words;const qs=pick(own,Math.min(A.d.type==='learn'&&!A.hardMode?99:20,own.length));let i=0;sh.innerHTML=actShell('',0);
   const draw=()=>{sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';spellBox($('#actBody'),qs[i],ok=>{ok?A.right++:A.wrong++;hit(qs[i],ok);i++;if(i>=qs.length)finish();else draw()})};draw()}
@@ -208,7 +228,7 @@ function orderQ(s,host,onDone){const toks=s[0].split(' ');let bank=shuffle(toks.
   let over=false;
   const paint=()=>{$('#ans').innerHTML=ans.map((j,p)=>`<button class="wtile" data-p="${p}">${esc(bank[j].t)}</button>`).join('');
     document.querySelectorAll('#bank .wtile').forEach(b=>b.classList.toggle('used',ans.includes(+b.dataset.j)));const full=ans.length===toks.length;$('#ock').disabled=!full||over;$('#ohint').textContent=full?'تبي تغيّر؟ اضغط أي كلمة فوق وترجع تحت':''};
-  $('#ock').onclick=()=>{if(over||ans.length!==toks.length)return;over=true;$('#ock').disabled=true;$('#ohint').textContent='';const got=ans.map(j=>bank[j].t).join(' ');const ok=norm(got)===norm(s[0]);$('#ans').classList.add(ok?'yes':'no');setTimeout(()=>{if(document.body.contains(host))onDone(ok)},ok?250:500)};
+  $('#ock').onclick=()=>{if(over||ans.length!==toks.length)return;over=true;$('#ock').disabled=true;$('#ohint').textContent='';const got=ans.map(j=>bank[j].t).join(' ');const ok=norm(got)===norm(s[0]);$('#ans').classList.add(ok?'yes':'no');setTimeout(()=>{if(document.body.contains(host)){Hs.add({en:s[0],ar:s[1],ok,lbl:'رتبتها',mine:got});onDone(ok)}},ok?250:500)};
   $('#bank').onclick=e=>{const b=e.target.closest('.wtile');if(!b||over||b.classList.contains('used'))return;ans.push(+b.dataset.j);const sw=bank[+b.dataset.j].t.replace(/[^A-Za-z']/g,'');if(sw)TTS.say(sw);paint()};
   $('#ans').onclick=e=>{const b=e.target.closest('.wtile');if(!b||over)return;ans.splice(+b.dataset.p,1);paint()}}
 function actOrder(sh){const ss=shuffle(A.d.sents);let i=0;const re=new Set();sh.innerHTML=actShell('',0);
@@ -221,18 +241,18 @@ function writeItems(){const ok=s=>{const n=s[0].split(' ').length;return n>=3&&n
   if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),8)}
   const d=A.d,pl=prevLesson(A.lv,A.n);const ex=d.rule.ex.filter(e=>/\s/.test(e[0])&&!/[(\/→]/.test(e[0]));
   return uniq(d.sents).filter(ok).concat(pick(uniq(ex).filter(ok),2),pick(uniq(st(d)).filter(ok),1),pl?pick(uniq(pl.sents).filter(ok),1).map(s=>[s[0],s[1],'الدرس السابق']):[])}
-function writeBox(host,s,done,o={}){let bad=0,over=false;const live=alive(host);
+function writeBox(host,s,done,o={}){let bad=0,over=false;const tries=[];const live=alive(host);
   host.innerHTML=`${s[2]?`<p class="cnt"><b>${s[2]}</b></p>`:''}<div class="qprompt"><p class="lbl">${o.lbl||'اكتبها بالإنجليزي'}</p><p class="arbig" style="font-size:23px">${esc(s[1])}</p></div>
    <textarea class="inp ta" id="wr" rows="2" aria-label="اكتب الجملة بالإنجليزي"></textarea><div id="why" class="why" role="status"></div>
    <div class="row2" style="margin-top:14px"><button class="btn ghost sm" id="hint">تلميح</button><button class="btn ghost sm" id="hear">${ic('play')} سمّعني إياها</button></div>
    <div class="foot"><button class="btn" id="chk">تحقق</button></div>`;
   const inp=$('#wr');let helped=false;
   const check=()=>{if(over||!inp.value.trim())return;
-    if(same(inp.value,s[0])){over=true;KB.hide();inp.classList.remove('no');inp.classList.add('yes');$('#why').innerHTML='';sentFb(true,s,()=>done(!bad&&!helped));return}
-    bad++;inp.classList.add('no');const r=explainDiff(inp.value,s,bad>1);
+    if(same(inp.value,s[0])){over=true;KB.hide();inp.classList.remove('no');inp.classList.add('yes');$('#why').innerHTML='';Hs.add({en:s[0],ar:s[1],ok:true,help:helped,tries,mine:inp.value.trim()});sentFb(true,s,()=>done(!bad&&!helped));return}
+    bad++;inp._l=inp.value;inp.classList.add('no');const r=explainDiff(inp.value,s,bad>1);tries.push({m:r.marked,x:explainDiff(inp.value,s,true).msgs});
     $('#why').innerHTML=`<p class="mk en">${r.marked}</p><ul>${r.msgs.map(m=>`<li>${m}</li>`).join('')}</ul>${bad>1?`<p class="ans">الجملة: ${X.wz(s[0],s[1])}</p><p>اكتبها صح عشان نكمل.</p>`:'<p>صلّح جملتك وتحقق مرة ثانية.</p>'}`;if(bad>1)TTS.say(s[0]);inp.focus({preventScroll:true});$('#why').scrollIntoView({block:'nearest'})};
   KB.bind(inp,{enter:check,multi:1,enterChecks:1});inp.addEventListener('input',()=>inp.classList.remove('no'));$('#chk').onclick=check;
-  $('#hint').onclick=()=>{if(over)return;helped=true;putHint(inp,hintWord(inp.value,s[0]))};$('#hear').onclick=()=>{helped=true;TTS.say(s[0])};
+  $('#hint').onclick=()=>{if(over)return;helped=true;const h=hintWord(inp.value,s[0]);if(/^هنا/.test(h.msg)&&inp._l!==inp.value)tries.push({x:[h.msg.replace(/ (صلّحتها|شلتها|حطيتها) لك\.$/,'')]});putHint(inp,h)};$('#hear').onclick=()=>{helped=true;TTS.say(s[0])};
   inp.focus({preventScroll:true})}
 function actWrite(sh){const qs=writeItems();let i=0;sh.innerHTML=actShell('',0);const draw=()=>{sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';writeBox($('#actBody'),qs[i],ok=>{ok?A.right++:A.wrong++;i++;if(i>=qs.length)finish();else draw()})};draw()}
 

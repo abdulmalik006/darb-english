@@ -376,7 +376,7 @@ input,select,textarea{font-size:16px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media (min-width:600px){.opts.two{grid-template-columns:1fr 1fr}}
 </style>
-<link rel="stylesheet" href="practice.css?v=7">
+<link rel="stylesheet" href="practice.css?v=8">
 </head>
 <body>
 
@@ -589,7 +589,7 @@ let missionsFor=()=>[];
 
 /* ---------- router ---------- */
 let view={name:'home'};
-function go(v){TTS.stop();KB.hide();X.close();hideFb();view=v;render();const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=0;else if(v.name==='home'&&v.keep!==true)window.scrollTo(0,v.scroll||0)}
+function go(v){TTS.stop();Hs.off();KB.hide();X.close();hideFb();view=v;render();const sh=document.querySelector('.sheet');if(sh)sh.scrollTop=0;else if(v.name==='home'&&v.keep!==true)window.scrollTo(0,v.scroll||0)}
 /* تحميل الحساب ما يعيد التمرين المفتوح من أوله */
 function softRender(){if(view.name==='act'&&$('#actSheet'))return;render()}
 function render(){const app=$('#app');document.documentElement.className='lv-'+(view.lv||S.cur);
@@ -704,6 +704,7 @@ function finish(opts={}){const {lv,n,id,d}=A;TTS.stop();
     ${!passed?`<p style="color:var(--muted)">راجع البطاقات مرة ثانية ثم أعد الاختبار. الكلمات اللي غلطت فيها انحفظت في «كلماتي الصعبة».</p>`:''}
     <div style="display:grid;gap:12px;width:100%;margin-top:10px">
       ${!passed?`<button class="btn" data-again="1">أعد المحاولة</button>`:next?`<button class="btn" data-act="${next.id}">المهمة التالية: ${next.t}</button>`:''}
+      ${(A.hist||[]).length?`<button class="btn ghost" data-hist="1">راجع إجاباتك</button>`:''}
       <button class="btn ghost" data-backday="1">${A.hardMode?'رجوع للرئيسية':'رجوع لصفحة اليوم'}</button></div></div>`}
 
 /* flashcards */
@@ -772,14 +773,14 @@ function actQuiz(sh){const qs=buildQuiz();let i=0,score=0;sh.innerHTML=actShell(
   const res=(ok,w,c)=>{if(ok){score++;A.right++}else A.wrong++;hit(w,ok);feedback(ok,c,next)};
   const draw=()=>{const q=qs[i],w=q.w,body=$('#actBody');sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';
     const optBtns=(field,isEn)=>`<div class="opts two">${q.opts.map(o=>`<button class="opt ${isEn?'en':''}" data-k="${o.id}">${esc(o[field])}</button>`).join('')}</div>`;
-    const bindOpts=c=>document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=b.dataset.k===w.id;b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-k="${w.id}"]`).classList.add('right');if(q.type!=='rev')TTS.say(w.en);res(ok,w,c)});
+    const bindOpts=c=>document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=b.dataset.k===w.id;b.classList.add(ok?'right':'wrong');document.querySelector(`.opt[data-k="${w.id}"]`).classList.add('right');if(q.type!=='rev')TTS.say(w.en);Hs.add(q.type==='fill'?{en:q.s[0],ar:q.s[1],ok,lbl:'اخترت',mine:b.textContent}:{w,en:w.en,ar:w.ar,ok,lbl:'اخترت',mine:ok?'':b.textContent});res(ok,w,c)});
     const tag=`<p style="text-align:center;color:var(--muted);font-weight:800;margin-bottom:6px">سؤال ${arNum(i+1)} من ${arNum(qs.length)}</p>`;
     if(q.type==='mean'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">وش معنى هذي الكلمة؟</p><p class="big">${esc(w.en)}</p><button class="tg" style="margin-top:8px" data-say="${esc(w.en)}">${ic('play')} استمع</button></div>`+optBtns('ar');bindOpts(`<span class="en">${esc(w.en)}</span> = ${esc(w.ar)}`)}
     else if(q.type==='rev'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اختر الكلمة الإنجليزية لـ</p><p class="arbig">${esc(w.ar)}</p></div>`+optBtns('en',true);bindOpts(`${esc(w.ar)} = <span class="en">${esc(w.en)}</span>`)}
     else if(q.type==='listen'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اسمع واختر المعنى</p><button class="speaker" data-say="${esc(w.en)}" aria-label="استمع">${ic('play')}</button></div>`+optBtns('ar');setTimeout(()=>TTS.say(w.en),250);bindOpts(`<span class="en">${esc(w.en)}</span> = ${esc(w.ar)}`)}
     else if(q.type==='fill'){body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اختر الكلمة المناسبة للفراغ</p><p class="big" style="font-size:clamp(20px,5.5vw,26px);line-height:1.5">${esc(q.text)}</p><p style="color:var(--muted);margin-top:6px">${esc(q.s[1])}</p></div>`+optBtns('en',true);bindOpts(`<span class="en">${X.wz(q.s[0],q.s[1])}</span>`)}
     else if(q.type==='spell'){const clean=w.en.replace(/\s*\(.*\)$/,'');body.innerHTML=tag+`<div class="qprompt"><p class="lbl">اسمع واكتب</p><button class="speaker" data-say="${esc(clean)}">${ic('play')}</button><p style="margin-top:10px;color:var(--muted)">المعنى: <b style="color:var(--ink)">${esc(w.ar)}</b></p></div><input class="inp" id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب"><div class="blanks">${clean.replace(/[A-Za-z']/g,'_ ')}</div><div class="foot"><button class="btn" id="chk">تحقق</button></div>`;
-      setTimeout(()=>TTS.say(clean),250);const inp=$('#sp');const ck=()=>{if(inp.disabled||!inp.value.trim())return;inp.disabled=true;$('#chk').disabled=true;res(norm(inp.value).replace(/'/g,'')===norm(clean).replace(/'/g,''),w,`<span class="en" style="font-size:22px;font-weight:800">${esc(clean)}</span>`)};$('#chk').onclick=ck;KB.bind(inp,{enter:ck});inp.focus({preventScroll:true})}
+      setTimeout(()=>TTS.say(clean),250);const inp=$('#sp');const ck=()=>{if(inp.disabled||!inp.value.trim())return;inp.disabled=true;$('#chk').disabled=true;const good=norm(inp.value).replace(/'/g,'')===norm(clean).replace(/'/g,'');Hs.add({w,en:clean,ar:w.ar,ok:good,mine:inp.value.trim()});res(good,w,`<span class="en" style="font-size:22px;font-weight:800">${esc(clean)}</span>`)};$('#chk').onclick=ck;KB.bind(inp,{enter:ck});inp.focus({preventScroll:true})}
     else if(q.type==='order'){const host=document.createElement('div');body.innerHTML=tag;body.appendChild(host);orderQ(q.s,host,ok=>{if(ok){score++;A.right++}else A.wrong++;sentFb(ok,q.s,next)})}
   };
   draw()}
@@ -886,7 +887,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-testv]');i
 <script src="tales.js?v=5"></script>
 <script src="check.js?v=5"></script>
 <script src="explain.js?v=5"></script>
-<script src="practice.js?v=8"></script>
+<script src="practice.js?v=9"></script>
 <script>
 Store.init();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
