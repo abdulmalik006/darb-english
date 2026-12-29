@@ -28,21 +28,21 @@ M_LEARN.length=0;M_LEARN.push(
  {id:'rule',ic:'book',t:'قاعدة اليوم',d:'اقرأ القاعدة، واضغط أي كلمة تبي تعرف ليش جات هنا',xp:10},
  {id:'cards',ic:'cards',t:'بطاقات الكلمات',d:'اسمع كل كلمة وكررها ٣ مرات بصوت عالي',xp:10},
  {id:'listen',ic:'ear',t:'اسمع واختر',d:'٣٠ سؤال: كلمات اليوم، والدرس السابق، ومراجعة، وكلمات من برا',xp:10},
- {id:'spell',ic:'keys',t:'اكتب كلمات اليوم',d:'كل كلمات اليوم. إذا غلطت تصلحها وتكمل',xp:10},
+ {id:'spell',ic:'keys',t:'اكتب كلمات اليوم',d:'نص كلمات اليوم. إذا غلطت تصلحها وتكمل',xp:10},
  {id:'order',ic:'blocks',t:'رتّب الجملة',d:'ركّب جمل اليوم كلمة كلمة، واسمعها كاملة',xp:10},
- {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'تشوف المعنى وتكتب الجملة بنفسك، وأقول لك وين الخطأ',xp:15},
+ {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٥ جمل بس. تشوف المعنى وتكتبها، وأقول لك وين الخطأ',xp:15},
  {id:'story',ic:'chat',t:'قصة اليوم',d:'اسمع القصة ٣ مرات بالطريقة المشروحة',xp:10},
  {id:'quiz',ic:'target',t:'اختبار اليوم',d:'١٠ أسئلة. تحتاج ٨٠٪ عشان يفتح اليوم الجاي',xp:20},
- {id:'task',ic:'pencil',t:'اكتب من راسك',d:'اكتب اللي تبي بكلمات اليوم، والموقع يراجع كتابتك',xp:20},
  {id:'tale',ic:'ear',t:'قصة الاستماع',d:'',xp:15,tale:1},
+ {id:'task',ic:'pencil',t:'اكتب من راسك',d:'اكتب اللي تبي بكلمات اليوم، والموقع يراجع كتابتك',xp:20,opt:1},
  {id:'chat',ic:'chat',t:'سولف مع درب',d:'ترد على حوار الدرس، وبعدها ٣ أسئلة عنك',xp:10,opt:1},
  {id:'speak',ic:'mic',t:'تحدي الكلام',d:'سجل صوتك واسمعه جنب الصوت الأصلي',xp:10,opt:1},
  {id:'match',ic:'puzzle',t:'لعبة التوصيل',d:'وصّل كل كلمة بمعناها بأسرع وقت',xp:10,opt:1});
 M_REVIEW.length=0;M_REVIEW.push(
  {id:'cards',ic:'cards',t:'بطاقات الأسبوع',d:'مراجعة سريعة لكل كلمات الأسبوع',xp:10},
  {id:'listen',ic:'ear',t:'اسمع واختر',d:'٣٠ سؤال من كلمات الأسبوع والمراجعة',xp:10},
- {id:'spell',ic:'keys',t:'اكتب اللي تسمعه',d:'٢٠ كلمة من الأسبوع. إذا غلطت تصلحها',xp:10},
- {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٨ جمل من دروس الأسبوع',xp:15},
+ {id:'spell',ic:'keys',t:'اكتب اللي تسمعه',d:'١٠ كلمات من الأسبوع. إذا غلطت تصلحها',xp:10},
+ {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٤ جمل من دروس الأسبوع',xp:15},
  {id:'quiz',ic:'target',t:'اختبار الأسبوع',d:'١٥ سؤال من كل الأسبوع',xp:30},
  {id:'match',ic:'puzzle',t:'توصيل سريع',d:'٣ جولات من كلمات الأسبوع',xp:10,opt:1});
 M_EXAM[0].d='٣٠ كلمة من كل المستوى';
@@ -217,7 +217,7 @@ function spellBox(host,w,done){const cl=X.clean(w.en);let bad=0,over=false,help=
   KB.bind(inp,{enter:check});inp.addEventListener('input',()=>inp.classList.remove('no'));
   $('#chk').onclick=check;$('#hint').onclick=()=>{if(over)return;help=true;const h=hintLetter(inp.value,cl);if(/^هنا/.test(h.msg)&&inp._l!==inp.value)tries.push({x:[h.msg.replace(/ (صلّحته|شلته|حطيته|حطيتها) لك\.$/,'')]});putHint(inp,h)};
   setTimeout(()=>{if(live())TTS.say(cl)},200);inp.focus({preventScroll:true})}
-function actSpell(sh){const own=A.words;const qs=pick(own,Math.min(A.d.type==='learn'&&!A.hardMode?99:20,own.length));let i=0;sh.innerHTML=actShell('',0);
+function actSpell(sh){const own=A.words;const N=A.hardMode?20:A.d.type==='learn'?Math.ceil(own.length/2):10;const qs=shuffle(shuffle(own).sort((a,b)=>(S.hard[b.id]||0)-(S.hard[a.id]||0)).slice(0,N));let i=0;sh.innerHTML=actShell('',0);
   const draw=()=>{sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';spellBox($('#actBody'),qs[i],ok=>{ok?A.right++:A.wrong++;hit(qs[i],ok);i++;if(i>=qs.length)finish();else draw()})};draw()}
 
 /* ---------- ترتيب الجملة ---------- */
@@ -238,9 +238,10 @@ function actOrder(sh){const ss=shuffle(A.d.sents);let i=0;const re=new Set();sh.
 const arLine=a=>a.replace(/^[أب]:\s*|^(الطبيب|المريض|الدكتور):\s*/,'');
 function writeItems(){const ok=s=>{const n=s[0].split(' ').length;return n>=3&&n<=12};const seen=new Set();const uniq=l=>l.filter(s=>{const k=norm(s[0]);if(seen.has(k))return false;seen.add(k);return true});
   const st=d=>d.story.map(l=>[speakText(l[0]),arLine(l[1])]);
-  if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),8)}
+  if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),4)}
   const d=A.d,pl=prevLesson(A.lv,A.n);const ex=d.rule.ex.filter(e=>/\s/.test(e[0])&&!/[(\/→]/.test(e[0]));
-  return uniq(d.sents).filter(ok).concat(pick(uniq(ex).filter(ok),2),pick(uniq(st(d)).filter(ok),1),pl?pick(uniq(pl.sents).filter(ok),1).map(s=>[s[0],s[1],'الدرس السابق']):[])}
+  const own=uniq(d.sents).filter(ok),rest=pick(uniq(ex).filter(ok),1).concat(pl?pick(uniq(pl.sents).filter(ok),1).map(s=>[s[0],s[1],'الدرس السابق']):[]);
+  const main=pick(own,5-rest.length);return main.concat(rest,pick(uniq(st(d)).filter(ok),5-main.length-rest.length))}
 function writeBox(host,s,done,o={}){let bad=0,over=false;const tries=[];const live=alive(host);
   host.innerHTML=`${s[2]?`<p class="cnt"><b>${s[2]}</b></p>`:''}<div class="qprompt"><p class="lbl">${o.lbl||'اكتبها بالإنجليزي'}</p><p class="arbig" style="font-size:23px">${esc(s[1])}</p></div>
    <textarea class="inp ta" id="wr" rows="2" aria-label="اكتب الجملة بالإنجليزي"></textarea><div id="why" class="why" role="status"></div>
@@ -289,7 +290,7 @@ function freeBox(host,o){// o:{min,words,idea,place,go,loose,key,done(text)}
   const inp=$('#fw'),btn=$('#chk');let okText=null;
   if(o.key){try{const v=localStorage.getItem('darb-draft:'+o.key);if(v)inp.value=v}catch(e){}}
   const used=()=>{const t=new Set(Chk.tokens(inp.value.toLowerCase()).map(x=>x.w));const all=norm(inp.value);const f=w=>{const c=X.clean(w.en).toLowerCase();if(/\s/.test(c))return all.includes(norm(c))||[c.split(' ')].some(p=>Chk.V[p[0]]&&[...'sgpn'].some(k=>all.includes(norm([Chk.V[p[0]][k],...p.slice(1)].join(' ')))));if(t.has(c))return true;const v=Chk.V[c];return !!(v&&[v.s,v.g,v.p,v.n].some(z=>t.has(z)))||t.has(c+'s')||t.has(c+'es')||t.has(c.replace(/y$/,'ies'))};return(o.words||[]).filter(f)};
-  const count=()=>{const n=Chk.check(inp.value,{loose:1}).sents.filter(s=>s.n>=2).length;const u=used();if(o.words)document.querySelectorAll('#chips .wc').forEach(b=>b.classList.toggle('on',u.some(w=>w.id===b.dataset.w)));$('#fc').textContent=`${arNum(n)} من ${arNum(o.min)} جمل${o.words?` · استخدمت ${arNum(u.length)} من كلمات اليوم`:''}`;return n};
+  const count=()=>{const n=Chk.check(inp.value,{loose:1}).sents.filter(s=>s.n>=2).length;const u=used();if(o.words)document.querySelectorAll('#chips .wc').forEach(b=>b.classList.toggle('on',u.some(w=>w.id===b.dataset.w)));$('#fc').textContent=`الجمل: ${arNum(n)} من ${arNum(o.min)}${o.words?` · استخدمت ${arNum(u.length)} من كلمات اليوم`:''}`;return n};
   const reset=()=>{if(okText!==null&&inp.value!==okText){okText=null;btn.textContent='راجع كتابتي';btn.classList.remove('ok')}};
   const check=async()=>{if(okText!==null&&inp.value===okText){KB.hide();if(o.key)try{localStorage.removeItem('darb-draft:'+o.key)}catch(e){}o.done(inp.value.trim(),used());return}
     if(!inp.value.trim()){inp.focus();return}btn.disabled=true;try{await needLex()}catch(e){btn.disabled=false;toast('ما قدرت أحمّل القاموس. تأكد من النت وجرب مرة ثانية');return}if(!live())return;btn.disabled=false;
@@ -308,8 +309,8 @@ function freeBox(host,o){// o:{min,words,idea,place,go,loose,key,done(text)}
   count();if(!KB.touch())inp.focus({preventScroll:true})}
 function saveWrite(t,x){(S.writes=S.writes||[]).push({t:t.slice(0,6000),d:today(),lv:A&&A.lv||S.cur,n:A&&A.n||0,x:x||''});while(S.writes.length>1&&S.writes.reduce((a,w)=>a+w.t.length,0)>3e5)S.writes.shift();Store.save()}
 const ideaOf=t=>t.replace(/في دفترك\s*/g,'').replace(/ارسم شجرة عائلتك و?/,'اكتب عن عائلتك و').replace(/\s*ثم قلها بصوت عالي\.?/,'.');
-function actTask(sh){sh.innerHTML=actShell('اكتب من راسك');const min={l1:3,l2:4,l3:5}[A.lv];
-  freeBox($('#actBody'),{min,words:A.words,idea:ideaOf(A.d.task),key:A.d.key,go:'خلصت، احفظها',head:`<div class="rule"><h2>اكتب اللي تبي</h2><p class="x">أي شي في بالك: يومك، قصة، رأيك. ${arNum(min)} جمل أو أكثر. الكلمات تحت تنوّر إذا استخدمتها.</p></div>`,
+function actTask(sh){sh.innerHTML=actShell('اكتب من راسك');const min={l1:2,l2:2,l3:3}[A.lv];
+  freeBox($('#actBody'),{min,words:A.words,idea:ideaOf(A.d.task),key:A.d.key,go:'خلصت، احفظها',head:`<div class="rule"><h2>اكتب اللي تبي</h2><p class="x">أي شي في بالك: يومك، قصة، رأيك. ${min>2?arNum(min)+' جمل':'جملتين'} أو أكثر. الكلمات تحت تنوّر إذا استخدمتها.</p></div>`,
    done:t=>{saveWrite(t,'task');finish()}})}
 
 /* ---------- المحادثة ---------- */
