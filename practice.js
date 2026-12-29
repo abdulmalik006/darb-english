@@ -30,7 +30,7 @@ M_LEARN.length=0;M_LEARN.push(
  {id:'listen',ic:'ear',t:'اسمع واختر',d:'٣٠ سؤال: كلمات اليوم، والدرس السابق، ومراجعة، وكلمات من برا',xp:10},
  {id:'spell',ic:'keys',t:'اكتب كلمات اليوم',d:'نص كلمات اليوم. إذا غلطت تصلحها وتكمل',xp:10},
  {id:'order',ic:'blocks',t:'رتّب الجملة',d:'ركّب جمل اليوم كلمة كلمة، واسمعها كاملة',xp:10},
- {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٥ جمل بس. تشوف المعنى وتكتبها، وأقول لك وين الخطأ',xp:15},
+ {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٤ جمل بس. تشوف المعنى وتكتبها، وأقول لك وين الخطأ',xp:15},
  {id:'story',ic:'chat',t:'قصة اليوم',d:'اسمع القصة ٣ مرات بالطريقة المشروحة',xp:10},
  {id:'quiz',ic:'target',t:'اختبار اليوم',d:'١٠ أسئلة. تحتاج ٨٠٪ عشان يفتح اليوم الجاي',xp:20},
  {id:'tale',ic:'ear',t:'قصة الاستماع',d:'',xp:15,tale:1},
@@ -241,7 +241,7 @@ function writeItems(){const ok=s=>{const n=s[0].split(' ').length;return n>=3&&n
   if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),4)}
   const d=A.d,pl=prevLesson(A.lv,A.n);const ex=d.rule.ex.filter(e=>/\s/.test(e[0])&&!/[(\/→]/.test(e[0]));
   const own=uniq(d.sents).filter(ok),rest=pick(uniq(ex).filter(ok),1).concat(pl?pick(uniq(pl.sents).filter(ok),1).map(s=>[s[0],s[1],'الدرس السابق']):[]);
-  const main=pick(own,5-rest.length);return main.concat(rest,pick(uniq(st(d)).filter(ok),5-main.length-rest.length))}
+  const main=pick(own,4-rest.length);return main.concat(rest,pick(uniq(st(d)).filter(ok),4-main.length-rest.length))}
 function writeBox(host,s,done,o={}){let bad=0,over=false;const tries=[];const live=alive(host);
   host.innerHTML=`${s[2]?`<p class="cnt"><b>${s[2]}</b></p>`:''}<div class="qprompt"><p class="lbl">${o.lbl||'اكتبها بالإنجليزي'}</p><p class="arbig" style="font-size:23px">${esc(s[1])}</p></div>
    <textarea class="inp ta" id="wr" rows="2" aria-label="اكتب الجملة بالإنجليزي"></textarea><div id="why" class="why" role="status"></div>

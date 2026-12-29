@@ -665,7 +665,7 @@ function dayHTML(lv,n){const L=LV[lv],d=L.days[n-1],rec=dayRec(lv,n),ms=missions
     h+=`<section class="sec"><h3>${ic('cards')} كلمات اليوم <small>اضغط الكلمة يطلع شرحها</small></h3><div class="wtable">${words.map(w=>`<div class="wrow">${sayBtn(w.en)}<div style="min-width:0"><div class="w">${X.one(w.en,w.ar)}</div><div class="p">${esc(w.pr)}</div></div><div class="a">${esc(w.ar)}</div></div>`).join('')}</div></section>
     <section class="sec"><h3>${ic('target')} وش تسوي بهالكلمات؟</h3><div class="note"><ol class="steps">
       <li>اسمعها وقلها بصوت عالي، وبعدها اكتب نصها.</li>
-      <li>ركّب الجمل، وبعدها اكتب ٥ منها من المعنى.</li>
+      <li>ركّب الجمل، وبعدها اكتب ٤ جمل من المعنى.</li>
       <li>إذا لك خلق، اكتب من راسك بكلمات اليوم (اختياري). إذا غلطت أقول لك وين وليش.</li>
       <li>اختم بقصة الاستماع إذا فيه قصة لهالدرس.</li>
       <li>الكلمات ترجع لك لحالها بعد ٣ أيام، ثم ٤، ثم ٥، لين تثبت.</li></ol></div></section>`;
