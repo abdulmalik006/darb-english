@@ -28,12 +28,12 @@ M_LEARN.length=0;M_LEARN.push(
  {id:'rule',ic:'book',t:'قاعدة اليوم',d:'اقرأ القاعدة، واضغط أي كلمة تبي تعرف ليش جات هنا',xp:10},
  {id:'cards',ic:'cards',t:'بطاقات الكلمات',d:'اسمع كل كلمة وكررها ٣ مرات بصوت عالي',xp:10},
  {id:'listen',ic:'ear',t:'اسمع واختر',d:'٣٠ سؤال: كلمات اليوم، والدرس السابق، ومراجعة، وكلمات من برا',xp:10},
- {id:'spell',ic:'keys',t:'اكتب كلمات اليوم',d:'نص كلمات اليوم. إذا غلطت تصلحها وتكمل',xp:10},
+ {id:'spell',ic:'keys',t:'اكتب كلمات اليوم',d:'كل كلمات اليوم. إذا غلطت تصلحها وتكمل',xp:10},
  {id:'order',ic:'blocks',t:'رتّب الجملة',d:'ركّب جمل اليوم كلمة كلمة، واسمعها كاملة',xp:10},
- {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٤ جمل بس. تشوف المعنى وتكتبها، وأقول لك وين الخطأ',xp:15},
+ {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٣ جمل بس. تشوف المعنى وتكتبها، وأقول لك وين الخطأ',xp:15},
  {id:'story',ic:'chat',t:'قصة اليوم',d:'اسمع القصة ٣ مرات بالطريقة المشروحة',xp:10},
  {id:'quiz',ic:'target',t:'اختبار اليوم',d:'١٠ أسئلة. تحتاج ٨٠٪ عشان يفتح اليوم الجاي',xp:20},
- {id:'tale',ic:'ear',t:'قصة الاستماع',d:'',xp:15,tale:1},
+ {id:'tale',ic:'ear',t:'قصة الاستماع',d:'',xp:15,tale:1,opt:1},
  {id:'task',ic:'pencil',t:'اكتب من راسك',d:'اكتب اللي تبي بكلمات اليوم، والموقع يراجع كتابتك',xp:20,opt:1},
  {id:'chat',ic:'chat',t:'سولف مع درب',d:'ترد على حوار الدرس، وبعدها ٣ أسئلة عنك',xp:10,opt:1},
  {id:'speak',ic:'mic',t:'تحدي الكلام',d:'سجل صوتك واسمعه جنب الصوت الأصلي',xp:10,opt:1},
@@ -42,7 +42,7 @@ M_REVIEW.length=0;M_REVIEW.push(
  {id:'cards',ic:'cards',t:'بطاقات الأسبوع',d:'مراجعة سريعة لكل كلمات الأسبوع',xp:10},
  {id:'listen',ic:'ear',t:'اسمع واختر',d:'٣٠ سؤال من كلمات الأسبوع والمراجعة',xp:10},
  {id:'spell',ic:'keys',t:'اكتب اللي تسمعه',d:'١٠ كلمات من الأسبوع. إذا غلطت تصلحها',xp:10},
- {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٤ جمل من دروس الأسبوع',xp:15},
+ {id:'write',ic:'pencil',t:'اكتب الجملة كاملة',d:'٣ جمل من دروس الأسبوع',xp:15},
  {id:'quiz',ic:'target',t:'اختبار الأسبوع',d:'١٥ سؤال من كل الأسبوع',xp:30},
  {id:'match',ic:'puzzle',t:'توصيل سريع',d:'٣ جولات من كلمات الأسبوع',xp:10,opt:1});
 M_EXAM[0].d='٣٠ كلمة من كل المستوى';
@@ -217,7 +217,7 @@ function spellBox(host,w,done){const cl=X.clean(w.en);let bad=0,over=false,help=
   KB.bind(inp,{enter:check});inp.addEventListener('input',()=>inp.classList.remove('no'));
   $('#chk').onclick=check;$('#hint').onclick=()=>{if(over)return;help=true;const h=hintLetter(inp.value,cl);if(/^هنا/.test(h.msg)&&inp._l!==inp.value)tries.push({x:[h.msg.replace(/ (صلّحته|شلته|حطيته|حطيتها) لك\.$/,'')]});putHint(inp,h)};
   setTimeout(()=>{if(live())TTS.say(cl)},200);inp.focus({preventScroll:true})}
-function actSpell(sh){const own=A.words;const N=A.hardMode?20:A.d.type==='learn'?Math.ceil(own.length/2):10;const qs=shuffle(shuffle(own).sort((a,b)=>(S.hard[b.id]||0)-(S.hard[a.id]||0)).slice(0,N));let i=0;sh.innerHTML=actShell('',0);
+function actSpell(sh){const own=A.words;const N=A.hardMode?20:A.d.type==='learn'?own.length:10;const qs=shuffle(shuffle(own).sort((a,b)=>(S.hard[b.id]||0)-(S.hard[a.id]||0)).slice(0,N));let i=0;sh.innerHTML=actShell('',0);
   const draw=()=>{sh.querySelector('.prog i').style.width=(i/qs.length*100)+'%';spellBox($('#actBody'),qs[i],ok=>{ok?A.right++:A.wrong++;hit(qs[i],ok);i++;if(i>=qs.length)finish();else draw()})};draw()}
 
 /* ---------- ترتيب الجملة ---------- */
@@ -238,10 +238,10 @@ function actOrder(sh){const ss=shuffle(A.d.sents);let i=0;const re=new Set();sh.
 const arLine=a=>a.replace(/^[أب]:\s*|^(الطبيب|المريض|الدكتور):\s*/,'');
 function writeItems(){const ok=s=>{const n=s[0].split(' ').length;return n>=3&&n<=12};const seen=new Set();const uniq=l=>l.filter(s=>{const k=norm(s[0]);if(seen.has(k))return false;seen.add(k);return true});
   const st=d=>d.story.map(l=>[speakText(l[0]),arLine(l[1])]);
-  if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),4)}
+  if(A.d.type!=='learn'){const ds=LV[A.lv].days.slice(Math.max(0,A.n-7),A.n-1).filter(x=>x.type==='learn');return pick(uniq(ds.flatMap(d=>d.sents)).filter(ok),3)}
   const d=A.d,pl=prevLesson(A.lv,A.n);const ex=d.rule.ex.filter(e=>/\s/.test(e[0])&&!/[(\/→]/.test(e[0]));
   const own=uniq(d.sents).filter(ok),rest=pick(uniq(ex).filter(ok),1).concat(pl?pick(uniq(pl.sents).filter(ok),1).map(s=>[s[0],s[1],'الدرس السابق']):[]);
-  const main=pick(own,4-rest.length);return main.concat(rest,pick(uniq(st(d)).filter(ok),4-main.length-rest.length))}
+  const main=pick(own,3-rest.length);return main.concat(rest,pick(uniq(st(d)).filter(ok),3-main.length-rest.length))}
 function writeBox(host,s,done,o={}){let bad=0,over=false;const tries=[];const live=alive(host);
   host.innerHTML=`${s[2]?`<p class="cnt"><b>${s[2]}</b></p>`:''}<div class="qprompt"><p class="lbl">${o.lbl||'اكتبها بالإنجليزي'}</p><p class="arbig" style="font-size:23px">${esc(s[1])}</p></div>
    <textarea class="inp ta" id="wr" rows="2" aria-label="اكتب الجملة بالإنجليزي"></textarea><div id="why" class="why" role="status"></div>
